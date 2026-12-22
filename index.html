@@ -78,44 +78,29 @@
         font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px}
   .mini:hover{color:var(--text);border-color:var(--dim)}
 
-  /* Tabs: a framed "contents page" with two groups. The second thin line
-     inside the frame and the stitched active tab echo a leather journal. */
-  nav{
-    display:grid;grid-template-columns:5fr 2fr;margin-bottom:16px;padding:14px 8px 10px;
-    background:var(--card);border:1px solid var(--line);border-radius:8px;
-    outline:1px solid var(--line);outline-offset:-5px;
-  }
-  .tabgroup{padding:0 8px;min-width:0}
-  .tabgroup + .tabgroup{border-left:1px solid var(--line)}
-  .tablabel{display:flex;align-items:center;gap:10px;margin-bottom:6px;
-            color:var(--dim);font-size:13px;font-style:italic}
-  .tablabel::after{content:"";flex:1;height:1px;background:var(--line)}
-  .tabrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
-  nav button{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-    min-height:62px;padding:8px 2px;background:none;border:none;border-radius:6px;
-    color:var(--text);font-size:14px;line-height:1.2;cursor:pointer;
-  }
-  nav button svg{color:var(--ink-brown)}
-  [data-tab=voice] svg,[data-tab=url] svg{color:var(--ink-green)}
-  [data-tab=youtube] svg,[data-tab=search] svg{color:var(--ink-gold)}
-  nav button:hover{background:var(--bg)}
-  nav button.active{
-    background:var(--accent);color:var(--on-accent);
-    box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px var(--stitch);
-  }
-  nav button.active[data-tab] svg{color:inherit}
+  /* The bar: one box to write, search, paste a link, speak or attach a PDF */
+  .bar{background:var(--card);border:1px solid var(--field-line);border-radius:10px;padding:6px 8px 8px}
+  .bar:focus-within{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .bar textarea{display:block;min-height:52px;background:none;border:none;outline:none;resize:none;
+                padding:12px 8px;font-size:17px;line-height:1.5}
+  .bar textarea:focus{outline:none}
+  .tools{display:flex;align-items:center;gap:4px}
+  .tools .icon{width:44px;height:44px;display:grid;place-items:center;background:none;border:none;
+               border-radius:8px;color:var(--ink-green);cursor:pointer}
+  .tools .icon:hover{background:var(--bg)}
+  #barMic.live{background:var(--bad);color:var(--on-accent);animation:pulse 1.4s infinite}
+  .tools .go{margin:0;min-height:44px;padding:9px 18px}
+  .tools .find{background:none;color:var(--text);border:1px solid var(--field-line)}
+  .tools .find:hover{background:var(--bg)}
+  .space{flex:1}
+  .chip{display:flex;align-items:center;gap:8px;margin:0 6px 8px;font-size:14px;color:var(--ink-brown)}
+  #pdfName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #barHint{color:var(--dim);font-size:13px;margin:8px 4px 20px}
+  .listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:9px;font-size:13px;color:var(--dim)}
+  #app.dropping .bar{border-style:dashed;border-color:var(--accent)}
+  [hidden]{display:none!important}
   .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
        stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  #mic .ico{width:36px;height:36px;display:block;margin:auto}
-  @media (max-width:560px){
-    nav{grid-template-columns:minmax(0,1fr);gap:10px;padding:13px 6px 11px}
-    .tabgroup + .tabgroup{border-left:none}
-    nav button{font-size:13px}
-    .tabgroup + .tabgroup button{flex-direction:row;gap:8px;min-height:46px}
-  }
-
-  .panel{display:none} .panel.active{display:block}
   .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:17px;margin-bottom:13px}
   .hint{color:var(--dim);font-size:13px;margin-bottom:11px}
 
@@ -124,7 +109,7 @@
     border-radius:6px;padding:12px;font:inherit;font-size:16px;resize:vertical;
   }
   textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-  button:focus-visible,a:focus-visible,#drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   ::placeholder{color:var(--dim);opacity:1}
   button{font-family:inherit}
   h1{font-weight:600;letter-spacing:-.01em}
@@ -137,17 +122,7 @@
   button.go:hover{background:var(--accent-dim)}
   button.go:disabled{opacity:.5;cursor:not-allowed}
 
-  #mic{
-    width:88px;height:88px;border-radius:50%;border:none;background:var(--accent);
-    color:var(--on-accent);font-size:34px;cursor:pointer;display:block;margin:6px auto 14px;
-  }
-  #mic.live{background:var(--bad);animation:pulse 1.4s infinite}
-  #mic:disabled{opacity:.4;cursor:not-allowed;animation:none}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-
-  #drop{border:2px dashed var(--line);border-radius:6px;padding:34px 18px;
-        text-align:center;color:var(--dim);cursor:pointer}
-  #drop.over{border-color:var(--accent);background:rgba(92,64,48,.08)}
 
   /* A note is a journal page: the date in the margin, a ruled line, the entry */
   .thought{display:grid;grid-template-columns:58px minmax(0,1fr);background:var(--card);
@@ -176,20 +151,15 @@
   .msg.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text)}
 
   .empty{text-align:center;color:var(--dim);padding:34px 16px;font-size:14px}
-  .count{font-size:12px;color:var(--dim);margin-bottom:11px}
 </style>
 </head>
 <body>
 
 <!-- Tab icons, drawn as simple pen lines so they take the page's colors -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-write" viewBox="0 0 24 24"><path d="M20 4C12 4 7 9 6 17c7 0 12-4 14-13z"/><path d="M4 21c2-6 6-10 11-12"/></symbol>
   <symbol id="i-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></symbol>
-  <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11.5l-7.3 7.300a4.5 4.5 0 0 1-6.400-6.400l8-8a3 3 0 0 1 4.3 4.300l-7.9 7.900a1.5 1.5 0 0 1-2.200-2.200l7-7"/></symbol>
   <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
-  <symbol id="i-url" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
-  <symbol id="i-recent" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </svg>
 
 <div id="auth">
@@ -222,90 +192,28 @@
     </div>
   </header>
 
-  <nav aria-labelledby="navAdd navFind">
-    <div class="tabgroup">
-      <div class="tablabel" id="navAdd"></div>
-      <div class="tabrow">
-        <button data-tab="write" class="active" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-write"/></svg><span></span></button>
-        <button data-tab="voice"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg><span></span></button>
-        <button data-tab="youtube"><svg class="ico" aria-hidden="true"><use href="#i-youtube"/></svg><span></span></button>
-        <button data-tab="pdf"><svg class="ico" aria-hidden="true"><use href="#i-pdf"/></svg><span></span></button>
-        <button data-tab="url"><svg class="ico" aria-hidden="true"><use href="#i-url"/></svg><span></span></button>
-      </div>
+  <div class="bar">
+    <textarea id="bar" rows="1" enterkeyhint="search" aria-describedby="barHint"></textarea>
+    <div class="chip" id="pdfChip" hidden><svg class="ico" aria-hidden="true"><use href="#i-pdf"/></svg><span id="pdfName"></span><button class="mini" id="pdfRemove"></button></div>
+    <div class="tools">
+      <button class="icon" id="barClip"><svg class="ico" aria-hidden="true"><use href="#i-clip"/></svg></button>
+      <button class="icon" id="barMic"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg></button>
+      <span class="space"></span>
+      <button class="go find" id="barSearch"></button>
+      <button class="go" id="barSave"></button>
     </div>
-    <div class="tabgroup">
-      <div class="tablabel" id="navFind"></div>
-      <div class="tabrow">
-        <button data-tab="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span></span></button>
-        <button data-tab="recent"><svg class="ico" aria-hidden="true"><use href="#i-recent"/></svg><span></span></button>
-      </div>
-    </div>
-  </nav>
+    <input type="file" id="pdfFile" accept="application/pdf" hidden>
+  </div>
+  <div class="msg" id="barMsg" role="status"></div>
+  <p id="barHint"></p>
 
-  <section class="panel active" id="p-write">
-    <div class="card">
-      <div class="hint" id="writeHint"></div>
-      <textarea id="writeText"></textarea>
-      <button class="go" id="writeSave"></button>
-      <div class="msg" id="writeMsg"></div>
-    </div>
-  </section>
-
-  <section class="panel" id="p-voice">
-    <div class="card">
-      <div class="hint" id="voiceHint"></div>
-      <div class="msg" id="voiceIOSWarn"></div>
-      <button id="mic" aria-label="Record"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg></button>
-      <textarea id="voiceText"></textarea>
-      <button class="go" id="voiceSave"></button>
-      <div class="msg" id="voiceMsg"></div>
-    </div>
-  </section>
-
-  <section class="panel" id="p-youtube">
-    <div class="card">
-      <div class="hint" id="ytHint"></div>
-      <input type="url" id="ytUrl" placeholder="https://www.youtube.com/watch?v=…">
-      <button class="go" id="ytGo"></button>
-      <div class="msg" id="ytMsg"></div>
-    </div>
-  </section>
-
-  <section class="panel" id="p-pdf">
-    <div class="card">
-      <div class="hint" id="pdfHint"></div>
-      <div id="drop">
-        <svg class="ico" style="width:32px;height:32px;margin-bottom:7px" aria-hidden="true"><use href="#i-pdf"/></svg>
-        <div id="pdfDropText"></div>
-      </div>
-      <input type="file" id="pdfFile" accept="application/pdf" style="display:none">
-      <textarea id="pdfText" style="margin-top:11px"></textarea>
-      <button class="go" id="pdfSave"></button>
-      <div class="msg" id="pdfMsg"></div>
-    </div>
-  </section>
-
-  <section class="panel" id="p-url">
-    <div class="card">
-      <div class="hint" id="urlHint"></div>
-      <input type="url" id="urlInput" placeholder="https://…">
-      <button class="go" id="urlGo"></button>
-      <div class="msg" id="urlMsg"></div>
-    </div>
-  </section>
-
-  <section class="panel" id="p-search">
-    <div class="card">
-      <div class="hint" id="searchHint"></div>
-      <input type="text" id="q">
-      <button class="go" id="searchGo"></button>
-    </div>
-    <div class="msg" id="searchMsg"></div>
+  <section id="results" hidden>
+    <div class="listhead"><span id="searchCount"></span><button class="mini" id="closeSearch"></button></div>
     <div id="searchOut"></div>
   </section>
 
-  <section class="panel" id="p-recent">
-    <div class="count" id="recentCount"></div>
+  <section id="recent">
+    <div class="listhead"><span id="recentCount"></span><button class="mini" id="seeAll" hidden></button></div>
     <div id="recentOut"></div>
   </section>
 </div>
@@ -345,26 +253,20 @@ const T = {
             'What are you tending right now?','What would you like to remember about today?',
             'What is one thing worth doing with care?','What have you been turning over in your mind?'],
     cats:{idea:'idea',learning:'learning',question:'question',reference:'reference',plan:'plan',reflection:'reflection',digest:'digest'},
-    navAdd:'Save something', navFind:'Look back',
-    tabs:['Write','Voice','YouTube','PDF','Link','Search','Recent'],
-    writeHint:'Anything worth remembering. Ctrl+Enter saves.',
-    writePh:"What's on your mind?",
-    voiceHint:'Speak, review the text, then save. Works best in Chrome or Edge.',
-    voicePh:'Your words will appear here…',
-    ytHint:'Paste a link. The spoken transcript is fetched and summarised automatically — no copying required.',
-    pdfHint:'Drop a PDF or tap to choose one. The text is read in your browser — the file never leaves your computer.',
-    pdfDrop:'Drop a PDF here, or tap to browse',
-    pdfPh:'Extracted text appears here for review…',
-    urlHint:'Any article or page. The readable text is fetched and summarised on the server.',
-    searchHint:'Search by meaning, not just words. "How do I get clients" will find notes about customer acquisition.',
-    searchPh:'What are you looking for?',
-    save:'Save to brain', captureVideo:'Capture video', capturePage:'Capture page', search:'Search',
+    barPh:'Search, write, or paste a link…',
+    touchHint:'Search looks through your notes. Save keeps a new one.',
+    barHint:'Enter searches. ⌘ or Ctrl + Enter saves.',
+    hintYt:'YouTube video. Enter saves it with a summary.', hintUrl:'Web page. Enter saves it with a summary.',
+    hintPdf:'Add a note if you like, then press Enter or Save.',
+    save:'Save', search:'Search', attach:'Attach a PDF', mic:'Speak', remove:'Remove',
+    closeSearch:'Back to recent', seeAll:'See all', seeLess:'Show less',
+    savedTitle:x=>`Saved: ${x}`, saveFail:"That didn't save. Check your connection and try again.",
     saving:'Saving…', fetching:'Fetching…', searching:'Searching…',
-    savedShort:'Saved.', savedLong:'Saved. Tags and connections are being added now.',
+    savedLong:'Saved. Tags and connections are being added now.',
     spend:(u)=>`$${u.toFixed(2)} this month`, spendZero:'$0.00 this month',
     spendTitle:'What the AI has cost you this calendar month. Every tag, summary and search adds a fraction of a cent.',
-    nothingYet:'Nothing to save yet.', nothingRec:'Nothing recorded yet.',
-    emptyBrain:'Nothing saved yet.<br>Use the Write tab to add your first thought.',
+    nothingYet:'Nothing to save yet.',
+    emptyBrain:'Nothing saved yet.<br>Write your first thought in the bar, then press Save.',
     noMatch:q=>`Nothing matches "${q}" yet.`,
     count:n=>`${n} thought${n===1?'':'s'} in your brain`,
     byMeaning:n=>`${n} result${n===1?'':'s'} — matched by meaning`,
@@ -375,7 +277,6 @@ const T = {
     shortPw:'Password must be at least 6 characters.',
     accountMade:'Account created. Signing you in…',
     confirmEmail:'This account needs email confirmation. Turn it off in Supabase → Authentication → Sign In / Providers → Email → uncheck "Confirm email", then try again.',
-    pasteYt:'Paste a YouTube link first.', pasteUrl:'Paste a link first.',
     ytWorking:'Fetching the transcript and summarising. This takes 15–40 seconds.',
     urlWorking:'Fetching the page and summarising…',
     noCaptions:' (no captions on this video — summarised from its description)',
@@ -385,11 +286,11 @@ const T = {
     micBlocked:'Microphone access was blocked. Allow it in your browser settings and try again.',
     micErr:e=>`Microphone error: ${e}`,
     noSpeech:'This browser cannot do speech recognition. Chrome or Edge will work.',
-    iosVoiceWarning:'Voice doesn’t work in the installed app on iPhone — that’s an Apple restriction, not something broken here. Typing, YouTube, PDF, links and search all work normally. To use your voice, open this in Safari instead, or send a voice note to your Telegram bot.',
+    iosVoiceWarning:'Apple blocks this button in apps on the iPhone home screen. Tap the bar, then use the microphone on your keyboard instead. It types what you say.',
     notPdf:'That is not a PDF.',
     pdfReading:n=>`Reading ${n}…`, pdfPage:(p,n)=>`Reading page ${p} of ${n}…`,
     pdfScanned:'Almost no text found. This is probably a scanned PDF — an image of a page rather than real text. It would need OCR software first.',
-    pdfDone:n=>`Read ${n} page${n===1?'':'s'}. Review it, then save.`,
+    pdfDone:n=>`Read ${n} page${n===1?'':'s'}. Press Save to keep it.`,
     pdfFail:m=>`Could not read that PDF: ${m}`,
     setupTitle:'Almost there — this app has not been connected to your database yet.',
     setupBody:'<strong>config.js still has its placeholder values.</strong><br><br>Tell Claude Code: <em>"fill in config.js with my Supabase URL and public key"</em> — or edit the file yourself. Both values are in your Supabase dashboard under Project Settings → API Keys.',
@@ -406,26 +307,20 @@ const T = {
             '¿Qué estás cultivando ahora?','¿Qué te gustaría recordar de hoy?',
             '¿Qué vale la pena hacer con cuidado?','¿Qué has estado pensando últimamente?'],
     cats:{idea:'idea',learning:'aprendizaje',question:'pregunta',reference:'referencia',plan:'plan',reflection:'reflexión',digest:'resumen'},
-    navAdd:'Guardar algo', navFind:'Repasar',
-    tabs:['Escribir','Voz','YouTube','PDF','Liga','Buscar','Recientes'],
-    writeHint:'Lo que valga la pena recordar. Ctrl+Enter guarda.',
-    writePh:'¿Qué estás pensando?',
-    voiceHint:'Habla, revisa el texto y guarda. Funciona mejor en Chrome o Edge.',
-    voicePh:'Tus palabras van a aparecer aquí…',
-    ytHint:'Pega una liga. La transcripción se obtiene y se resume automáticamente — no tienes que copiar nada.',
-    pdfHint:'Suelta un PDF o toca para elegir uno. El texto se lee en tu navegador — el archivo nunca sale de tu computadora.',
-    pdfDrop:'Suelta un PDF aquí, o toca para buscar',
-    pdfPh:'El texto extraído aparece aquí para que lo revises…',
-    urlHint:'Cualquier artículo o página. El texto se obtiene y se resume en el servidor.',
-    searchHint:'Busca por significado, no solo por palabras. "Cómo consigo clientes" va a encontrar tus notas sobre captación.',
-    searchPh:'¿Qué estás buscando?',
-    save:'Guardar en el cerebro', captureVideo:'Capturar video', capturePage:'Capturar página', search:'Buscar',
+    barPh:'Busca, escribe o pega una liga…',
+    touchHint:'Buscar revisa tus notas. Guardar agrega una nueva.',
+    barHint:'Enter busca. ⌘ o Ctrl + Enter guarda.',
+    hintYt:'Video de YouTube. Enter lo guarda con un resumen.', hintUrl:'Página web. Enter la guarda con un resumen.',
+    hintPdf:'Agrega una nota si quieres y presiona Enter o Guardar.',
+    save:'Guardar', search:'Buscar', attach:'Adjuntar un PDF', mic:'Hablar', remove:'Quitar',
+    closeSearch:'Volver a recientes', seeAll:'Ver todo', seeLess:'Ver menos',
+    savedTitle:x=>`Guardado: ${x}`, saveFail:'No se guardó. Revisa tu conexión e intenta de nuevo.',
     saving:'Guardando…', fetching:'Obteniendo…', searching:'Buscando…',
-    savedShort:'Guardado.', savedLong:'Guardado. Se están agregando las etiquetas y conexiones.',
+    savedLong:'Guardado. Se están agregando las etiquetas y conexiones.',
     spend:(u)=>`$${u.toFixed(2)} este mes`, spendZero:'$0.00 este mes',
     spendTitle:'Lo que te ha costado la IA este mes. Cada etiqueta, resumen y búsqueda suma una fracción de centavo.',
-    nothingYet:'Todavía no hay nada que guardar.', nothingRec:'Todavía no has grabado nada.',
-    emptyBrain:'Todavía no has guardado nada.<br>Usa la pestaña Escribir para tu primer pensamiento.',
+    nothingYet:'Todavía no hay nada que guardar.',
+    emptyBrain:'Todavía no has guardado nada.<br>Escribe tu primer pensamiento en la barra y presiona Guardar.',
     noMatch:q=>`Nada coincide con "${q}" todavía.`,
     count:n=>`${n} pensamiento${n===1?'':'s'} en tu cerebro`,
     byMeaning:n=>`${n} resultado${n===1?'':'s'} — encontrados por significado`,
@@ -436,7 +331,6 @@ const T = {
     shortPw:'La contraseña necesita al menos 6 caracteres.',
     accountMade:'Cuenta creada. Entrando…',
     confirmEmail:'Esta cuenta necesita confirmación de correo. Desactívala en Supabase → Authentication → Sign In / Providers → Email → desmarca "Confirm email", y vuelve a intentar.',
-    pasteYt:'Primero pega una liga de YouTube.', pasteUrl:'Primero pega una liga.',
     ytWorking:'Obteniendo la transcripción y resumiendo. Esto tarda de 15 a 40 segundos.',
     urlWorking:'Obteniendo la página y resumiendo…',
     noCaptions:' (este video no tiene subtítulos — se resumió desde su descripción)',
@@ -446,11 +340,11 @@ const T = {
     micBlocked:'Se bloqueó el acceso al micrófono. Permítelo en la configuración de tu navegador e intenta de nuevo.',
     micErr:e=>`Error de micrófono: ${e}`,
     noSpeech:'Este navegador no puede reconocer voz. Chrome o Edge sí funcionan.',
-    iosVoiceWarning:'La voz no funciona en la aplicación instalada en iPhone — es una restricción de Apple, no algo roto aquí. Escribir, YouTube, PDF, ligas y búsqueda funcionan normal. Para usar tu voz, abre esto en Safari en su lugar, o mándale una nota de voz a tu bot de Telegram.',
+    iosVoiceWarning:'Apple bloquea este botón en las apps de la pantalla de inicio del iPhone. Toca la barra y usa el micrófono de tu teclado. Escribe lo que dices.',
     notPdf:'Eso no es un PDF.',
     pdfReading:n=>`Leyendo ${n}…`, pdfPage:(p,n)=>`Leyendo página ${p} de ${n}…`,
     pdfScanned:'Casi no se encontró texto. Probablemente es un PDF escaneado — una imagen de una página en lugar de texto real. Necesitaría pasar por un programa de OCR primero.',
-    pdfDone:n=>`Se leyeron ${n} página${n===1?'':'s'}. Revísalo y guarda.`,
+    pdfDone:n=>`Se leyeron ${n} página${n===1?'':'s'}. Presiona Guardar para conservarlo.`,
     pdfFail:m=>`No se pudo leer ese PDF: ${m}`,
     setupTitle:'Ya casi — esta aplicación todavía no está conectada a tu base de datos.',
     setupBody:'<strong>config.js todavía tiene sus valores de ejemplo.</strong><br><br>Dile a Claude Code: <em>"llena config.js con mi URL de Supabase y mi llave pública"</em> — o edita el archivo tú. Los dos valores están en tu panel de Supabase, en Project Settings → API Keys.',
@@ -485,18 +379,11 @@ function applyLanguage(){
   txt('authSwitch', signingUp ? t.signIn : t.createOne);
   txt('signout', t.signOut);
 
-  document.querySelectorAll('nav button').forEach((b,i) => { b.querySelector('span').textContent = t.tabs[i]; });
   greet();
-  $('navAdd').textContent = t.navAdd; $('navFind').textContent = t.navFind;
-
-  txt('writeHint', t.writeHint);   ph('writeText', t.writePh);
-  txt('voiceHint', t.voiceHint);   ph('voiceText', t.voicePh);
-  txt('ytHint', t.ytHint);
-  txt('pdfHint', t.pdfHint);       txt('pdfDropText', t.pdfDrop); ph('pdfText', t.pdfPh);
-  txt('urlHint', t.urlHint);
-  txt('searchHint', t.searchHint); ph('q', t.searchPh);
-  txt('writeSave', t.save); txt('voiceSave', t.save); txt('pdfSave', t.save);
-  txt('ytGo', t.captureVideo); txt('urlGo', t.capturePage); txt('searchGo', t.search);
+  ph('bar', t.barPh); $('bar').setAttribute('aria-label', t.barPh);
+  txt('barSave', t.save); txt('barSearch', t.search);
+  txt('pdfRemove', t.remove); txt('closeSearch', t.closeSearch);
+  for (const [id, v] of [['barClip', t.attach], ['barMic', t.mic]]){ $(id).title = v; $(id).setAttribute('aria-label', v); }
 
   const label = lang === 'es' ? 'EN' : 'ES';
   txt('langBtn', label); txt('langBtn2', label);
@@ -506,7 +393,7 @@ function toggleLanguage(){
   lang = lang === 'es' ? 'en' : 'es';
   localStorage.setItem('ob_lang', lang);
   applyLanguage();
-  updateVoiceWarning();
+  refreshBar(); closeSearch();
   if (user) { loadRecent(); }
 }
 
@@ -646,47 +533,87 @@ async function loadSpend(){
 }
 
 // ===========================================================================
-// TABS
+// THE BAR
+// One box for everything. Enter searches, Command (or Ctrl) + Enter saves.
+// A link on its own is always captured, and so is an attached PDF, because
+// there is nothing to search for in either case. These are plain rules rather
+// than AI, so they are instant and free.
 // ===========================================================================
-document.querySelectorAll('nav button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('nav button').forEach(x => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
-    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    b.setAttribute('aria-current', 'page');
-    $('p-' + b.dataset.tab).classList.add('active');
-    if (b.dataset.tab === 'recent') loadRecent();
-  };
-});
+const bar = $('bar');
+let pdf = null, spoken = false, working = false, searchId = 0, showAll = false;
 
-// ===========================================================================
-// SAVING
-// ===========================================================================
+function linkIn(text){
+  const v = text.trim();
+  if (!v || /\s/.test(v)) return null;
+  const url = /^https?:\/\//i.test(v) ? v
+    : /^(www\.|(m\.)?youtube\.com\/|youtu\.be\/)/i.test(v) || /^([\w-]+\.)+[a-z]{2,}\/\S*$/i.test(v) ? 'https://' + v : null;
+  try {
+    const host = new URL(url).hostname.replace(/^(www|m|music)\./, '');
+    return { url, youtube: host === 'youtube.com' || host === 'youtu.be' };
+  } catch { return null; }
+}
+
+function refreshBar(){
+  bar.style.height = 'auto';
+  bar.style.height = Math.min(bar.scrollHeight + 2, innerHeight * .45) + 'px';
+  const link = linkIn(bar.value);
+  $('barHint').textContent = pdf ? t.hintPdf : link ? (link.youtube ? t.hintYt : t.hintUrl) : matchMedia('(pointer:coarse)').matches ? t.touchHint : t.barHint;
+  $('barSearch').hidden = !!(pdf || link);
+  $('pdfChip').hidden = !pdf;
+  if (pdf) $('pdfName').textContent = pdf.name;
+}
+
+bar.addEventListener('input', () => {
+  if (!bar.value.trim()){ spoken = false; closeSearch(); }
+  refreshBar();
+});
+bar.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  if (e.metaKey || e.ctrlKey || pdf || linkIn(bar.value)) saveBar(); else runSearch();
+});
+$('barSave').onclick = saveBar;
+$('barSearch').onclick = runSearch;
+
 async function save(content, source, metadata={}){
   // upsert, not insert: migration.sql puts a unique index on (dedup_key, user_id), auto-derived
   // from content by a database trigger. Saving the same text twice — a double-tap, a page
   // refresh that resubmits — collapses onto the existing row instead of creating a duplicate.
   const { error } = await sb.from('thoughts')
     .upsert({ user_id:user.id, content, source, metadata }, { onConflict:'dedup_key,user_id' });
-  return error;
+  if (error) throw error;
 }
 
-$('writeSave').onclick = async () => {
-  const v = $('writeText').value.trim();
-  if (!v) return say('writeMsg', t.nothingYet, 'err');
-  busy('writeSave', true);
-  const err = await save(v, 'text');
-  busy('writeSave', false);
-  if (err) return say('writeMsg', err.message, 'err');
-  $('writeText').value = '';
-  say('writeMsg', t.savedLong, 'ok');
-  setTimeout(() => clear('writeMsg'), 4000);
-  loadRecent();
-};
-
-$('writeText').addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') $('writeSave').click();
-});
+async function saveBar(){
+  if (working) return;
+  const text = bar.value.trim(), link = !pdf && linkIn(text);
+  if (!text && !pdf) return say('barMsg', t.nothingYet, 'err');
+  if (listening) rec.stop();
+  working = true; bar.readOnly = true;
+  busy('barSave', true, link ? t.fetching : t.saving);
+  if (link) say('barMsg', link.youtube ? t.ytWorking : t.urlWorking);
+  try {
+    let done = t.savedLong;
+    if (link){
+      const r = await fn(link.youtube ? 'capture-youtube' : 'capture-url', { url:link.url });
+      if (!r.ok) throw new Error(r.error || (link.youtube ? t.ytFail : t.urlFail));
+      done = t.savedTitle(r.title) + (link.youtube && !r.has_transcript ? t.noCaptions : '');
+    } else if (pdf){
+      await save(`📄 ${pdf.name}\n\n${text ? text + '\n\n' : ''}${pdf.text}`, 'pdf', { filename:pdf.name });
+    } else {
+      await save(text, spoken ? 'voice' : 'text');
+    }
+    // Only empty the bar once it is safely stored
+    bar.value = ''; pdf = null; spoken = false;
+    say('barMsg', done, 'ok');
+    setTimeout(() => { if ($('barMsg').textContent === done) clear('barMsg'); }, 6000);
+    closeSearch(); loadRecent();
+  } catch (err) {
+    say('barMsg', err.message || t.saveFail, 'err');
+  }
+  working = false; bar.readOnly = false;
+  busy('barSave', false); refreshBar();
+}
 
 // ===========================================================================
 // VOICE
@@ -719,184 +646,124 @@ function isStandaloneDisplay(nav, win){
 
 const iosVoiceBlocked = isIOSDevice(navigator) && isStandaloneDisplay(navigator, window);
 
-function updateVoiceWarning(){
-  const mic = $('mic');
-  if (iosVoiceBlocked){
-    say('voiceIOSWarn', t.iosVoiceWarning, 'warn');
-    mic.disabled = true;
-    mic.title = t.iosVoiceWarning;
-  } else {
-    clear('voiceIOSWarn');
-    mic.disabled = false;
-    mic.title = '';
-  }
-}
-updateVoiceWarning();
-
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false;
 
-$('mic').onclick = () => {
-  // Checked again here, not just via the disabled attribute above — belt and
-  // braces so a click can never fall through to rec.start() and fail with no
-  // explanation, which is the exact silent failure this exists to prevent.
-  if (iosVoiceBlocked) return say('voiceMsg', t.iosVoiceWarning, 'warn');
-  if (!SR) return say('voiceMsg', t.noSpeech, 'err');
+$('barMic').onclick = () => {
+  if (iosVoiceBlocked){ bar.focus(); return say('barMsg', t.iosVoiceWarning, 'warn'); }
+  if (!SR) return say('barMsg', t.noSpeech, 'err');
   if (listening){ rec.stop(); return; }
 
   rec = new SR();
   rec.continuous = true; rec.interimResults = true;
   rec.lang = lang === 'es' ? 'es-MX' : 'en-US';
-  let settled = '';
+  // Speaking adds to whatever is already typed
+  let settled = bar.value.trim() ? bar.value.trim() + ' ' : '';
 
-  rec.onstart = () => { listening = true; $('mic').classList.add('live'); say('voiceMsg', t.listening); };
+  rec.onstart = () => { listening = true; $('barMic').classList.add('live'); say('barMsg', t.listening); };
   rec.onresult = e => {
+    if (working) return;                          // already being saved
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++){
       const chunk = e.results[i][0].transcript;
-      if (e.results[i].isFinal) settled += chunk + ' '; else interim += chunk;
+      if (e.results[i].isFinal) settled += chunk.trim() + ' '; else interim += chunk;
     }
-    $('voiceText').value = (settled + interim).trim();
+    bar.value = (settled + interim).trim(); spoken = true;
+    refreshBar();
   };
   rec.onerror = e => {
-    listening = false; $('mic').classList.remove('live');
-    say('voiceMsg', e.error === 'not-allowed' ? t.micBlocked : t.micErr(e.error), 'err');
+    listening = false; $('barMic').classList.remove('live');
+    say('barMsg', e.error === 'not-allowed' ? t.micBlocked : t.micErr(e.error), 'err');
   };
-  rec.onend = () => { listening = false; $('mic').classList.remove('live'); clear('voiceMsg'); };
+  rec.onend = () => {
+    listening = false; $('barMic').classList.remove('live');
+    if ($('barMsg').textContent === t.listening) clear('barMsg');
+  };
   rec.start();
 };
 
-$('voiceSave').onclick = async () => {
-  const v = $('voiceText').value.trim();
-  if (!v) return say('voiceMsg', t.nothingRec, 'err');
-  if (listening) rec.stop();
-  busy('voiceSave', true);
-  const err = await save(v, 'voice');
-  busy('voiceSave', false);
-  if (err) return say('voiceMsg', err.message, 'err');
-  $('voiceText').value = '';
-  say('voiceMsg', t.savedShort, 'ok');
-  loadRecent();
-};
-
 // ===========================================================================
-// YOUTUBE
+// PDF — read in the browser, only the text is saved
 // ===========================================================================
-$('ytGo').onclick = async () => {
-  const url = $('ytUrl').value.trim();
-  if (!url) return say('ytMsg', t.pasteYt, 'err');
-  busy('ytGo', true, t.fetching);
-  say('ytMsg', t.ytWorking);
-  const r = await fn('capture-youtube', { url });
-  busy('ytGo', false);
-  if (!r.ok) return say('ytMsg', r.error || t.ytFail, 'err');
-  $('ytUrl').value = '';
-  say('ytMsg', r.title + (r.has_transcript ? '' : t.noCaptions), 'ok');
-  loadRecent();
-};
-
-// ===========================================================================
-// PDF — read in the browser, nothing uploaded
-// ===========================================================================
-$('drop').onclick = () => $('pdfFile').click();
-$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
-$('drop').ondragleave = () => $('drop').classList.remove('over');
-$('drop').ondrop = e => {
-  e.preventDefault(); $('drop').classList.remove('over');
+$('barClip').onclick = () => $('pdfFile').click();
+$('pdfFile').onchange = e => { if (e.target.files[0]) readPdf(e.target.files[0]); e.target.value = ''; };
+$('pdfRemove').onclick = () => { pdf = null; clear('barMsg'); refreshBar(); bar.focus(); };
+// On a computer, a PDF can be dropped anywhere on the page
+const app = $('app'), hasFile = e => e.dataTransfer?.types.includes('Files');
+app.addEventListener('dragover', e => { if (hasFile(e)){ e.preventDefault(); app.classList.add('dropping'); } });
+app.addEventListener('dragleave', e => { if (!app.contains(e.relatedTarget)) app.classList.remove('dropping'); });
+app.addEventListener('drop', e => {
+  if (!hasFile(e)) return;
+  e.preventDefault(); app.classList.remove('dropping');
   if (e.dataTransfer.files[0]) readPdf(e.dataTransfer.files[0]);
-};
-$('pdfFile').onchange = e => { if (e.target.files[0]) readPdf(e.target.files[0]); };
+});
 
-let pdfName = '';
 async function readPdf(file){
-  if (file.type !== 'application/pdf') return say('pdfMsg', t.notPdf, 'err');
-  pdfName = file.name;
-  say('pdfMsg', t.pdfReading(file.name));
+  if (working) return;
+  if (file.type !== 'application/pdf') return say('barMsg', t.notPdf, 'err');
+  say('barMsg', t.pdfReading(file.name));
   try {
-    const buf = await file.arrayBuffer();
-    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     let out = '';
     for (let p = 1; p <= doc.numPages; p++){
-      say('pdfMsg', t.pdfPage(p, doc.numPages));
+      say('barMsg', t.pdfPage(p, doc.numPages));
       const page = await doc.getPage(p);
       const content = await page.getTextContent();
       out += content.items.map(i => i.str).join(' ') + '\n\n';
     }
     const text = out.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
-    if (text.length < 50) return say('pdfMsg', t.pdfScanned, 'err');
-    $('pdfText').value = text;
-    say('pdfMsg', t.pdfDone(doc.numPages), 'ok');
+    if (text.length < 50) return say('barMsg', t.pdfScanned, 'err');
+    pdf = { name:file.name, text };
+    refreshBar(); bar.focus();
+    say('barMsg', t.pdfDone(doc.numPages), 'ok');
   } catch (err) {
-    say('pdfMsg', t.pdfFail(err.message), 'err');
+    say('barMsg', t.pdfFail(err.message), 'err');
   }
 }
 
-$('pdfSave').onclick = async () => {
-  const v = $('pdfText').value.trim();
-  if (!v) return say('pdfMsg', t.nothingYet, 'err');
-  busy('pdfSave', true);
-  const err = await save(`📄 ${pdfName || 'Document'}\n\n${v}`, 'pdf', { filename: pdfName });
-  busy('pdfSave', false);
-  if (err) return say('pdfMsg', err.message, 'err');
-  $('pdfText').value = ''; pdfName = '';
-  say('pdfMsg', t.savedShort, 'ok');
-  loadRecent();
-};
-
 // ===========================================================================
-// URL
+// SEARCH — results take the place of the recent notes until they are closed
 // ===========================================================================
-$('urlGo').onclick = async () => {
-  const url = $('urlInput').value.trim();
-  if (!url) return say('urlMsg', t.pasteUrl, 'err');
-  busy('urlGo', true, t.fetching);
-  say('urlMsg', t.urlWorking);
-  const r = await fn('capture-url', { url });
-  busy('urlGo', false);
-  if (!r.ok) return say('urlMsg', r.error || t.urlFail, 'err');
-  $('urlInput').value = '';
-  say('urlMsg', r.title, 'ok');
-  loadRecent();
-};
-
-// ===========================================================================
-// SEARCH
-// ===========================================================================
-$('searchGo').onclick = runSearch;
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
-
 async function runSearch(){
-  const q = $('q').value.trim();
-  if (!q) return;
-  busy('searchGo', true, t.searching);
-  say('searchMsg', t.searching);
-  $('searchOut').innerHTML = '';
+  const q = bar.value.trim();
+  if (!q) return bar.focus();
+  const mine = ++searchId;
+  busy('barSearch', true, t.searching);
+  say('barMsg', t.searching);
+  let r;
+  try { r = await fn('search-brain', { query: q, limit: 20 }); } catch { r = {}; }
+  busy('barSearch', false);
+  if (mine !== searchId) return;                  // cleared, or a newer search has started
+  if (!r.ok) return say('barMsg', r.error || t.searchFail, 'err');
+  clear('barMsg');
 
-  const r = await fn('search-brain', { query: q, limit: 20 });
-
-  busy('searchGo', false);
-  if (!r.ok) return say('searchMsg', r.error || t.searchFail, 'err');
-  clear('searchMsg');
-
-  if (!r.results?.length){
-    $('searchOut').innerHTML = `<div class="empty">${escapeHtml(t.noMatch(q))}</div>`;
-    return;
-  }
-  const label = r.mode === 'hybrid' ? t.byMeaning(r.count) : t.byKeyword(r.count);
-  $('searchOut').innerHTML = `<div class="count">${label}</div>` + r.results.map(render).join('');
+  const label = !r.results?.length ? t.noMatch(q)
+    : r.mode === 'hybrid' ? t.byMeaning(r.count) : t.byKeyword(r.count);
+  $('searchCount').textContent = label;
+  $('searchOut').innerHTML = (r.results || []).map(render).join('');
+  $('results').hidden = false; $('recent').hidden = true;
 }
 
+function closeSearch(){
+  searchId++;
+  $('results').hidden = true; $('recent').hidden = false;
+  if ($('barMsg').textContent === t.searching) clear('barMsg');
+}
+$('closeSearch').onclick = () => { closeSearch(); bar.focus(); };
+
 // ===========================================================================
-// RECENT
+// RECENT — the last three notes, or everything after pressing See all
 // ===========================================================================
 async function loadRecent(){
   const { data, error, count } = await sb.from('thoughts')
     .select('id,content,source,category,tags,created_at', { count:'exact' })
     .order('created_at', { ascending:false })
-    .limit(25);
+    .limit(showAll ? 1000 : 3);
 
   if (error){ $('recentOut').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; return; }
   $('recentCount').textContent = count ? t.count(count) : '';
+  $('seeAll').hidden = !(count > 3);
+  $('seeAll').textContent = showAll ? t.seeLess : t.seeAll;
   $('recentOut').innerHTML = data?.length
     ? data.map(render).join('')
     : `<div class="empty">${t.emptyBrain}</div>`;
@@ -905,6 +772,8 @@ async function loadRecent(){
   // keeps the number current instead of only updating on a page reload.
   loadSpend();
 }
+
+$('seeAll').onclick = () => { showAll = !showAll; loadRecent(); };
 
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c =>
@@ -947,6 +816,8 @@ function render(x){
       </div>
     </div>`;
 }
+
+refreshBar();
 
 if ('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(() => {});
