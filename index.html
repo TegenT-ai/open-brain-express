@@ -3,21 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6366f1">
+<meta name="theme-color" content="#f6f0e4">
 <title>My Open Brain</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
 <style>
   :root{
-    --bg:#0f0f0f; --card:#161616; --card2:#1c1c1c;
-    --line:#2a2a2a; --text:#ededed; --dim:#8a8a8a;
-    --accent:#6366f1; --accent-dim:#4f46e5;
-    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    /* "Journal" look: cream paper, ink-brown text, leather-brown buttons */
+    color-scheme:light;
+    --bg:#f6f0e4; --card:#fffaf0; --card2:#fffdf8;
+    --line:#e0d5c0; --field-line:#978872; --text:#352c22; --dim:#6b5f50;
+    --accent:#8a4b2d; --accent-dim:#6f3a21; --on-accent:#fff8ee;
+    --ok:#4d7c3a; --warn:#b7791f; --bad:#a63a2b;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     background:var(--bg);color:var(--text);
-    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font:16px/1.6 var(--serif);
     -webkit-font-smoothing:antialiased;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
@@ -37,60 +40,63 @@
   .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
   .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
   .mini{background:none;border:1px solid var(--line);color:var(--dim);
-        font-size:11px;cursor:pointer;padding:3px 8px;border-radius:6px}
+        font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px}
   .mini:hover{color:var(--text);border-color:var(--dim)}
 
   nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   nav button{
     background:var(--card);border:1px solid var(--line);color:var(--dim);
-    padding:9px 15px;border-radius:9px;cursor:pointer;font-size:14px;white-space:nowrap;
+    padding:9px 15px;border-radius:6px;cursor:pointer;font-size:14px;white-space:nowrap;
   }
-  nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
   .panel{display:none} .panel.active{display:block}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:17px;margin-bottom:13px}
   .hint{color:var(--dim);font-size:13px;margin-bottom:11px}
 
   textarea,input[type=text],input[type=email],input[type=password],input[type=url]{
-    width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
-    border-radius:9px;padding:12px;font:inherit;font-size:15px;resize:vertical;
+    width:100%;background:var(--card2);border:1px solid var(--field-line);color:var(--text);
+    border-radius:6px;padding:12px;font:inherit;font-size:16px;resize:vertical;
   }
-  textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  button:focus-visible,a:focus-visible,#drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button{font-family:inherit}
+  h1{font-weight:600;letter-spacing:-.01em}
   textarea{min-height:110px}
 
   button.go{
-    background:var(--accent);border:none;color:#fff;padding:11px 20px;
-    border-radius:9px;font-size:15px;font-weight:500;cursor:pointer;margin-top:10px;
+    background:var(--accent);border:none;color:var(--on-accent);padding:11px 20px;
+    border-radius:6px;font-size:15px;font-weight:500;cursor:pointer;margin-top:10px;
   }
   button.go:hover{background:var(--accent-dim)}
   button.go:disabled{opacity:.5;cursor:not-allowed}
 
   #mic{
     width:88px;height:88px;border-radius:50%;border:none;background:var(--accent);
-    color:#fff;font-size:34px;cursor:pointer;display:block;margin:6px auto 14px;
+    color:var(--on-accent);font-size:34px;cursor:pointer;display:block;margin:6px auto 14px;
   }
   #mic.live{background:var(--bad);animation:pulse 1.4s infinite}
   #mic:disabled{opacity:.4;cursor:not-allowed;animation:none}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 
-  #drop{border:2px dashed var(--line);border-radius:13px;padding:34px 18px;
+  #drop{border:2px dashed var(--line);border-radius:6px;padding:34px 18px;
         text-align:center;color:var(--dim);cursor:pointer}
-  #drop.over{border-color:var(--accent);background:rgba(99,102,241,.07)}
+  #drop.over{border-color:var(--accent);background:rgba(138,75,45,.08)}
 
-  .thought{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:10px}
-  .thought .meta{font-size:11px;color:var(--dim);margin-bottom:7px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-  .badge{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:10px}
-  .badge.sim{border-color:var(--accent);color:#a5b4fc}
-  .thought .body{white-space:pre-wrap;word-break:break-word;font-size:14.5px}
-  .thought .tags{margin-top:9px;font-size:11px;color:var(--dim)}
+  .thought{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+  .thought .meta{font-size:12px;color:var(--dim);margin-bottom:7px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .badge{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:12px}
+  .badge.sim{border-color:var(--accent);color:var(--accent)}
+  .thought .body{white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.65}
+  .thought .tags{margin-top:9px;font-size:12px;color:var(--dim)}
 
-  .msg{padding:11px 13px;border-radius:9px;margin:11px 0;font-size:14px;display:none}
+  .msg{padding:11px 13px;border-radius:6px;margin:11px 0;font-size:14px;display:none}
   .msg.show{display:block}
-  .msg.ok{background:rgba(34,197,94,.11);border:1px solid rgba(34,197,94,.3);color:#86efac}
-  .msg.err{background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
-  .msg.work{background:rgba(99,102,241,.11);border:1px solid rgba(99,102,241,.3);color:#a5b4fc}
-  .msg.warn{background:rgba(245,158,11,.11);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+  .msg.ok{background:#edf2e0;border:1px solid #c3d1a8;color:#38561f}
+  .msg.err{background:#f9e6de;border:1px solid #e3b8a8;color:#8a2c1d}
+  .msg.work{background:#f3e8d8;border:1px solid #dcc4a3;color:#6f3a21}
+  .msg.warn{background:#fbefd0;border:1px solid #e3c987;color:#6b4a0c}
 
   .empty{text-align:center;color:var(--dim);padding:34px 16px;font-size:14px}
   .count{font-size:12px;color:var(--dim);margin-bottom:11px}
