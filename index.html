@@ -587,11 +587,37 @@ sb.auth.onAuthStateChange((_e, session) => {
   if (user) start(); else { AllYou.stop(); $('auth').style.display='block'; $('app').style.display='none'; }
 });
 
+// ===========================================================================
+// ALLYOU STORAGE
+// Reads and writes the allyou_items table (see allyou.sql). The database only
+// ever returns rows that belong to the person signed in.
+// ===========================================================================
+function allYouStore(me){
+  const table = () => sb.from('allyou_items');
+  const must = ({ data, error }) => { if (error) throw error; return data; };
+  return {
+    async load(){
+      const rows = [];
+      // The database hands over at most 1,000 rows at a time
+      for (let from = 0; ; from += 1000){
+        const part = must(await table().select('kind,id,data').in('kind', ['plan','check','workout'])
+          .order('kind').order('id').range(from, from + 999));
+        rows.push(...part);
+        if (part.length < 1000) break;
+      }
+      const of = kind => rows.filter(r => r.kind === kind);
+      return { plan: of('plan')[0]?.data, checks: of('check').map(r => r.id), workouts: of('workout').map(r => r.data) };
+    },
+    add: async id => must(await table().upsert({ user_id:me, kind:'check', id })),
+    remove: async id => must(await table().delete().eq('user_id', me).eq('kind', 'check').eq('id', id)),
+  };
+}
+
 async function start(){
   $('auth').style.display = 'none';
   // This also runs when the sign-in quietly renews, so don't leave AllYou
   if (!AllYou.showing) $('app').style.display = 'block';
-  if (window.allYouStore) AllYou.start(window.allYouStore);
+  AllYou.start(window.allYouStore || allYouStore(user.id));
   applyLanguage();
   $('statusText').textContent = t.connecting;
   const { error } = await sb.from('thoughts').select('id', { count:'exact', head:true });

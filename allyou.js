@@ -116,6 +116,7 @@ const AllYou = (() => {
       ? `<h1>${name}</h1><div class="ay-card"><div class="ay-item ay-sub">Loading…</div></div>`
       : data.failed
         ? `<h1>${name}</h1><div class="ay-card"><div class="ay-item">AllYou couldn't load. Check your connection, then try again.</div><button class="ay-check" data-retry>Try again</button></div>`
+        : tab === 'goals' && !data.plan ? '<h1>Goals</h1><div class="ay-card"><div class="ay-item">Your goals haven\'t been added yet.</div></div>'
         : tab === 'goals' ? goalsPage()
         : `<h1>${name}</h1><div class="ay-card"><div class="ay-item"><b>${name} isn't here yet</b><div class="ay-sub">Keep using it in the AllYou app on your phone for now.</div></div></div>`;
     el('ayBar').querySelectorAll('button').forEach(b =>
