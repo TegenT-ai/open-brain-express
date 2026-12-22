@@ -13,7 +13,7 @@
     color-scheme:light;
     --bg:#f6f0e4; --card:#fffaf0; --card2:#fffdf8;
     --line:#e0d5c0; --field-line:#978872; --text:#352c22; --dim:#6b5f50;
-    --accent:#8a4b2d; --accent-dim:#6f3a21; --on-accent:#fff8ee;
+    --accent:#8a4b2d; --accent-dim:#6f3a21; --on-accent:#fff8ee; --stitch:#d9b48f;
     --ok:#4d7c3a; --warn:#b7791f; --bad:#a63a2b;
     --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
   }
@@ -43,13 +43,40 @@
         font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px}
   .mini:hover{color:var(--text);border-color:var(--dim)}
 
-  nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav button{
-    background:var(--card);border:1px solid var(--line);color:var(--dim);
-    padding:9px 15px;border-radius:6px;cursor:pointer;font-size:14px;white-space:nowrap;
+  /* Tabs: a framed "contents page" with two groups. The second thin line
+     inside the frame and the stitched active tab echo a leather journal. */
+  nav{
+    display:grid;grid-template-columns:5fr 2fr;margin-bottom:16px;padding:14px 8px 10px;
+    background:var(--card);border:1px solid var(--line);border-radius:8px;
+    outline:1px solid var(--line);outline-offset:-5px;
   }
-  nav button.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .tabgroup{padding:0 8px;min-width:0}
+  .tabgroup + .tabgroup{border-left:1px solid var(--line)}
+  .tablabel{display:flex;align-items:center;gap:10px;margin-bottom:6px;
+            color:var(--dim);font-size:13px;font-style:italic}
+  .tablabel::after{content:"";flex:1;height:1px;background:var(--line)}
+  .tabrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    min-height:62px;padding:8px 2px;background:none;border:none;border-radius:6px;
+    color:var(--text);font-size:14px;line-height:1.2;cursor:pointer;
+  }
+  nav button svg{color:var(--accent)}
+  nav button:hover{background:var(--bg)}
+  nav button.active{
+    background:var(--accent);color:var(--on-accent);
+    box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px var(--stitch);
+  }
+  nav button.active svg{color:inherit}
+  .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
+       stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  #mic .ico{width:36px;height:36px;display:block;margin:auto}
+  @media (max-width:560px){
+    nav{grid-template-columns:minmax(0,1fr);gap:10px;padding:13px 6px 11px}
+    .tabgroup + .tabgroup{border-left:none}
+    nav button{font-size:13px}
+    .tabgroup + .tabgroup button{flex-direction:row;gap:8px;min-height:46px}
+  }
 
   .panel{display:none} .panel.active{display:block}
   .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:17px;margin-bottom:13px}
@@ -104,6 +131,17 @@
 </head>
 <body>
 
+<!-- Tab icons, drawn as simple pen lines so they take the page's colors -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-write" viewBox="0 0 24 24"><path d="M20 4C12 4 7 9 6 17c7 0 12-4 14-13z"/><path d="M4 21c2-6 6-10 11-12"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></symbol>
+  <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-url" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-recent" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
 <div id="auth">
   <h1>🧠 Open Brain</h1>
   <p id="authTag">Your knowledge. Your database. Your rules.</p>
@@ -127,14 +165,24 @@
     <button class="mini" id="signout">sign out</button>
   </header>
 
-  <nav>
-    <button data-tab="write" class="active"></button>
-    <button data-tab="voice"></button>
-    <button data-tab="youtube"></button>
-    <button data-tab="pdf"></button>
-    <button data-tab="url"></button>
-    <button data-tab="search"></button>
-    <button data-tab="recent"></button>
+  <nav aria-labelledby="navAdd navFind">
+    <div class="tabgroup">
+      <div class="tablabel" id="navAdd"></div>
+      <div class="tabrow">
+        <button data-tab="write" class="active" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-write"/></svg><span></span></button>
+        <button data-tab="voice"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg><span></span></button>
+        <button data-tab="youtube"><svg class="ico" aria-hidden="true"><use href="#i-youtube"/></svg><span></span></button>
+        <button data-tab="pdf"><svg class="ico" aria-hidden="true"><use href="#i-pdf"/></svg><span></span></button>
+        <button data-tab="url"><svg class="ico" aria-hidden="true"><use href="#i-url"/></svg><span></span></button>
+      </div>
+    </div>
+    <div class="tabgroup">
+      <div class="tablabel" id="navFind"></div>
+      <div class="tabrow">
+        <button data-tab="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span></span></button>
+        <button data-tab="recent"><svg class="ico" aria-hidden="true"><use href="#i-recent"/></svg><span></span></button>
+      </div>
+    </div>
   </nav>
 
   <section class="panel active" id="p-write">
@@ -150,7 +198,7 @@
     <div class="card">
       <div class="hint" id="voiceHint"></div>
       <div class="msg" id="voiceIOSWarn"></div>
-      <button id="mic">🎙️</button>
+      <button id="mic" aria-label="Record"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg></button>
       <textarea id="voiceText"></textarea>
       <button class="go" id="voiceSave"></button>
       <div class="msg" id="voiceMsg"></div>
@@ -170,7 +218,7 @@
     <div class="card">
       <div class="hint" id="pdfHint"></div>
       <div id="drop">
-        <div style="font-size:30px;margin-bottom:7px">📄</div>
+        <svg class="ico" style="width:32px;height:32px;margin-bottom:7px" aria-hidden="true"><use href="#i-pdf"/></svg>
         <div id="pdfDropText"></div>
       </div>
       <input type="file" id="pdfFile" accept="application/pdf" style="display:none">
@@ -234,7 +282,8 @@ const T = {
     noAccount:'No account yet?', haveAccount:'Already have one?', createOne:'Create one',
     connecting:'connecting…', connected:'connected', dbError:'database error',
     signOut:'sign out',
-    tabs:['✏️ Write','🎙️ Voice','📹 YouTube','📄 PDF','🔗 Link','🔍 Search','🕐 Recent'],
+    navAdd:'Save something', navFind:'Look back',
+    tabs:['Write','Voice','YouTube','PDF','Link','Search','Recent'],
     writeHint:'Anything worth remembering. Ctrl+Enter saves.',
     writePh:"What's on your mind?",
     voiceHint:'Speak, review the text, then save. Works best in Chrome or Edge.',
@@ -289,7 +338,8 @@ const T = {
     noAccount:'¿Todavía no tienes cuenta?', haveAccount:'¿Ya tienes una?', createOne:'Crear una',
     connecting:'conectando…', connected:'conectado', dbError:'error de base de datos',
     signOut:'salir',
-    tabs:['✏️ Escribir','🎙️ Voz','📹 YouTube','📄 PDF','🔗 Liga','🔍 Buscar','🕐 Recientes'],
+    navAdd:'Guardar algo', navFind:'Repasar',
+    tabs:['Escribir','Voz','YouTube','PDF','Liga','Buscar','Recientes'],
     writeHint:'Lo que valga la pena recordar. Ctrl+Enter guarda.',
     writePh:'¿Qué estás pensando?',
     voiceHint:'Habla, revisa el texto y guarda. Funciona mejor en Chrome o Edge.',
@@ -357,7 +407,8 @@ function applyLanguage(){
   txt('authSwitch', signingUp ? t.signIn : t.createOne);
   txt('signout', t.signOut);
 
-  document.querySelectorAll('nav button').forEach((b,i) => { b.textContent = t.tabs[i]; });
+  document.querySelectorAll('nav button').forEach((b,i) => { b.querySelector('span').textContent = t.tabs[i]; });
+  $('navAdd').textContent = t.navAdd; $('navFind').textContent = t.navFind;
 
   txt('writeHint', t.writeHint);   ph('writeText', t.writePh);
   txt('voiceHint', t.voiceHint);   ph('voiceText', t.voicePh);
@@ -492,9 +543,10 @@ async function loadSpend(){
 // ===========================================================================
 document.querySelectorAll('nav button').forEach(b => {
   b.onclick = () => {
-    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(x => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
     document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
+    b.setAttribute('aria-current', 'page');
     $('p-' + b.dataset.tab).classList.add('active');
     if (b.dataset.tab === 'recent') loadRecent();
   };
