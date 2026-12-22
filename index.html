@@ -14,9 +14,10 @@
     color-scheme:light;
     --bg:#f6f0e4; --card:#fffaf0; --card2:#fffdf8;
     --line:#e0d5c0; --field-line:#978872; --text:#352c22; --dim:#6b5f50;
-    --accent:#8a4b2d; --accent-dim:#6f3a21; --on-accent:#fff8ee; --stitch:#d9b48f;
+    --accent:#8a4b2d; --accent-dim:#6f3a21; --on-accent:#fff8ee; --stitch:rgba(255,248,238,.5);
     --ok:#4d7c3a; --warn:#b7791f; --bad:#a63a2b;
-    --rule:#d9a08a; --art:#b98a6c;
+    --cover:#2c4a3b; --cover-text:#fbf4e4; --cover-dim:#cfdccb; --cover-line:#5d7a69; --gold:#e3bd6a;
+    --ink-red:#a03a2c;
     --ok-bg:#edf2e0; --ok-line:#c3d1a8; --ok-text:#38561f;
     --err-bg:#f9e6de; --err-line:#e3b8a8; --err-text:#8a2c1d;
     --work-bg:#f3e8d8; --work-line:#dcc4a3; --work-text:#6f3a21;
@@ -31,9 +32,10 @@
       color-scheme:dark;
       --bg:#1d1610; --card:#2a2119; --card2:#231b14;
       --line:#483a2d; --field-line:#8c7862; --text:#f1e6d3; --dim:#c0ae95;
-      --accent:#dda56f; --accent-dim:#ebbd8f; --on-accent:#2a1a0e; --stitch:#7d5128;
+      --accent:#dda56f; --accent-dim:#ebbd8f; --on-accent:#2a1a0e; --stitch:rgba(42,26,14,.45);
       --ok:#9dbb7c; --warn:#dba94a; --bad:#e58e78;
-      --rule:#7d4c38; --art:#8f6a4b;
+      --cover:#223b2f; --cover-text:#f6ecd8; --cover-dim:#bccdbb; --cover-line:#4b6857; --gold:#dcb565;
+      --ink-red:#eb9d8a;
       --ok-bg:#2a3020; --ok-line:#4a5836; --ok-text:#c5daa9;
       --err-bg:#3b231c; --err-line:#6d4033; --err-text:#f3b7a5;
       --work-bg:#362819; --work-line:#5f472d; --work-text:#ecc79e;
@@ -59,21 +61,25 @@
   .auth-toggle a{color:var(--accent);cursor:pointer;text-decoration:none}
   #authLang{margin-top:22px}
 
-  header{position:relative;margin-bottom:16px}
+  /* The cover: green cloth, cream lettering, a thin gold line inside the edge */
+  header{background:var(--cover);color:var(--cover-text);border-radius:10px;padding:20px 24px 24px;
+         margin-bottom:14px;box-shadow:inset 0 0 0 6px var(--cover),inset 0 0 0 7px var(--gold)}
   .topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  header h1{font-size:22px;flex:1;min-width:140px}
-  .greeting{padding:16px 0 14px;max-width:54%}
-  #today{color:var(--dim);font-size:14px;font-style:italic}
-  #hello{font-size:28px;line-height:1.25;margin:2px 0 4px}
-  #ponder{color:var(--dim);font-size:15px;line-height:1.5}
-  .fields{position:absolute;right:0;bottom:0;width:43%;height:112px;color:var(--art);
-          fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-  .fields .night{display:none}
-  @media (prefers-color-scheme:dark){ .fields .day{display:none} .fields .night{display:inline} }
+  header h1{font-size:20px;flex:1;min-width:130px;color:var(--gold)}
+  header .status,header .mini{color:var(--cover-dim)}
+  header .mini{border-color:var(--cover-line)}
+  header .mini:hover{color:var(--cover-text);border-color:var(--gold)}
+  header .dot.on{background:#a9cf86}
+  header button:focus-visible{outline-color:var(--gold)}
+  .greeting{padding-top:22px}
+  #today{color:var(--gold);font-size:15px;font-style:italic}
+  #hello{font-size:34px;line-height:1.2;margin:2px 0 6px}
+  #ponder{color:var(--cover-dim);font-size:17px;line-height:1.5}
   @media (max-width:560px){
-    .greeting{max-width:none;padding-bottom:4px}
-    #hello{font-size:26px}
-    .fields{position:static;display:block;width:100%;height:auto;aspect-ratio:320/100}
+    header{padding:18px 18px 20px}
+    .greeting{padding-top:16px}
+    #hello{font-size:29px}
+    #ponder{font-size:16px}
   }
   .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
@@ -100,11 +106,17 @@
     min-height:62px;padding:8px 2px;background:none;border:none;border-radius:6px;
     color:var(--text);font-size:14px;line-height:1.2;cursor:pointer;
   }
-  nav button svg{color:var(--accent)}
+  [data-tab]{--ink:var(--ink-brown)}
+  [data-tab=voice]{--ink:var(--ink-plum)}
+  [data-tab=youtube]{--ink:var(--ink-red)}
+  [data-tab=pdf]{--ink:var(--ink-gold)}
+  [data-tab=url]{--ink:var(--ink-blue)}
+  [data-tab=search]{--ink:var(--ink-green)}
+  nav button svg{color:var(--ink)}
   nav button:hover{background:var(--bg)}
   nav button.active{
-    background:var(--accent);color:var(--on-accent);
-    box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px var(--stitch);
+    background:var(--ink);color:var(--on-accent);
+    box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px var(--stitch);
   }
   nav button.active svg{color:inherit}
   .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
@@ -153,20 +165,22 @@
 
   /* A note is a journal page: the date in the margin, a ruled line, the entry */
   .thought{display:grid;grid-template-columns:58px minmax(0,1fr);background:var(--card);
-           border:1px solid var(--line);border-radius:6px;padding:16px 16px 16px 0;margin-bottom:12px}
-  .margin{text-align:center;color:var(--dim);font-size:13px;line-height:1.3;text-transform:capitalize}
-  .margin b{display:block;font-size:28px;line-height:1.1;font-weight:400;color:var(--text)}
-  .entry{border-left:1px solid var(--rule);padding-left:15px;min-width:0}
+           border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px;--ink:var(--ink-gray)}
+  .margin{padding:16px 0;background:var(--card2);background:color-mix(in srgb,var(--ink) 16%,var(--card));
+          text-align:center;color:var(--text);font-size:13px;line-height:1.3;text-transform:capitalize}
+  .margin b{display:block;font-size:28px;line-height:1.1;font-weight:400;color:var(--ink)}
+  .entry{padding:16px;min-width:0}
   .thought .meta{font-size:12px;color:var(--dim);margin-bottom:8px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
   .badge{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:12px}
   .badge.sim{border-color:var(--accent);color:var(--accent)}
-  .stamp{--ink:var(--ink-gray);display:inline-block;color:var(--ink);border:1.5px solid var(--ink);
+  .stamp{display:inline-block;color:var(--ink);border:1.5px solid var(--ink);
          border-radius:4px;padding:1px 8px;font-size:13px;transform:rotate(-2deg)}
-  .stamp.idea{--ink:var(--ink-gold);transform:rotate(2deg)}
-  .stamp.plan{--ink:var(--ink-brown)}
-  .stamp.reflection{--ink:var(--ink-green);transform:rotate(1.5deg)}
-  .stamp.learning{--ink:var(--ink-blue)}
-  .stamp.question{--ink:var(--ink-plum);transform:rotate(2deg)}
+  .thought.idea{--ink:var(--ink-gold)}
+  .thought.plan{--ink:var(--ink-brown)}
+  .thought.reflection{--ink:var(--ink-green)}
+  .thought.learning{--ink:var(--ink-blue)}
+  .thought.question{--ink:var(--ink-plum)}
+  .idea .stamp,.reflection .stamp,.question .stamp{transform:rotate(1.5deg)}
   .thought .body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65}
   .thought .tags{margin-top:10px;font-size:13px;color:var(--dim);font-style:italic}
 
@@ -222,15 +236,6 @@
       <p id="hello"></p>
       <p id="ponder"></p>
     </div>
-    <svg class="fields" viewBox="0 0 320 112" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <g class="day"><circle cx="214" cy="42" r="12"/><path d="M214 22v-6M234 42h6M188 42h6M228 28l4-4M200 28l-4-4"/></g>
-      <g class="night"><path d="M220 30a13 13 0 1 0 6 20 11 11 0 0 1-6-20z"/><path d="M160 24v5M157.5 26.5h5M258 34v5M255.5 36.5h5M120 40v4M118 42h4"/></g>
-      <path d="M0 72Q48 48 98 66T190 62T320 54"/>
-      <path d="M0 90Q70 66 150 84T320 74"/>
-      <path d="M20 112Q58 92 92 82M66 112Q92 94 114 82M112 112Q126 96 136 84M160 112Q160 98 158 86M210 112Q196 96 182 86M262 112Q236 94 208 85M312 108Q276 92 238 82"/>
-      <path d="M58 62V44M58 52q-10-1-10-11 10 0 10 11M58 48q9-2 9-12-9 1-9 12"/>
-      <path d="M270 57v-9h14v8M268 49l9-8 9 8M276 56v-4h3v4"/>
-    </svg>
   </header>
 
   <nav aria-labelledby="navAdd navFind">
@@ -901,9 +906,9 @@ function render(x){
   const time = d.toLocaleTimeString(locale, { hour:'numeric', minute:'2-digit' });
   const badges = [];
   if (x.source && x.source !== 'text') badges.push(`<span class="badge">${escapeHtml(x.source)}</span>`);
+  const known = x.category && Object.hasOwn(t.cats, x.category);
   if (x.category){
-    const known = Object.hasOwn(t.cats, x.category);
-    badges.push(`<span class="stamp${known ? ' ' + x.category : ''}">${escapeHtml(known ? t.cats[x.category] : x.category)}</span>`);
+    badges.push(`<span class="stamp">${escapeHtml(known ? t.cats[x.category] : x.category)}</span>`);
   }
   // 0 means "matched by keyword only, no meaning-fingerprint score" — not "0% relevant".
   if (typeof x.similarity === 'number' && x.similarity > 0)
@@ -921,7 +926,7 @@ function render(x){
   }
   const tags = x.tags?.length
     ? `<div class="tags">${x.tags.map(v => '#' + escapeHtml(v)).join(' ')}</div>` : '';
-  return `<div class="thought">
+  return `<div class="thought${known ? ' ' + x.category : ''}">
       <div class="margin"><b>${d.getDate()}</b>${escapeHtml(month)}${year}</div>
       <div class="entry">
         <div class="meta"><span>${escapeHtml(time)}</span>${badges.join('')}</div>
