@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="allyou.css">
 <style>
   :root{
     /* "Walnut and sage": warm paper, walnut buttons, sage and gold inks */
@@ -310,6 +311,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="allyou.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -582,12 +584,14 @@ $('signout').onclick = async () => { await sb.auth.signOut(); location.reload();
 
 sb.auth.onAuthStateChange((_e, session) => {
   user = session?.user ?? null;
-  if (user) start(); else { $('auth').style.display='block'; $('app').style.display='none'; }
+  if (user) start(); else { AllYou.stop(); $('auth').style.display='block'; $('app').style.display='none'; }
 });
 
 async function start(){
   $('auth').style.display = 'none';
-  $('app').style.display  = 'block';
+  // This also runs when the sign-in quietly renews, so don't leave AllYou
+  if (!AllYou.showing) $('app').style.display = 'block';
+  if (window.allYouStore) AllYou.start(window.allYouStore);
   applyLanguage();
   $('statusText').textContent = t.connecting;
   const { error } = await sb.from('thoughts').select('id', { count:'exact', head:true });

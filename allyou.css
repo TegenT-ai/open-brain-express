@@ -1,0 +1,53 @@
+/* AllYou: the second page. Its own look, kept apart from Open Brain's styles. */
+#allyou{--ay-ink:#1d2b53;--ay-green:#1f7f74;--ay-text:#1c1c1e;--ay-dim:#5f6068;--ay-line:#e4e4ea;
+  color-scheme:light;color:var(--ay-text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+#allyou::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(circle at 0 100%,#9a86d9 0,rgba(255,255,255,0) 230px),
+    linear-gradient(145deg,#5a74c4 0%,#5cc4aa 20%,#beb0ee 40%,#f8f7fd 60%)}
+#allyou .ay-in{max-width:640px;margin:0 auto;padding:14px 16px calc(150px + env(safe-area-inset-bottom))}
+#allyou h1{font-size:18px;font-weight:600;text-align:center;color:var(--ay-ink);margin-bottom:12px}
+#allyou h2{font-size:15px;font-weight:600;color:var(--ay-ink);margin:20px 0 6px 14px}
+.ay-card{background:#fff;border-radius:14px;padding:4px 16px}
+.ay-item{padding:12px 0;border-bottom:1px solid var(--ay-line)}
+.ay-item:last-child{border-bottom:0}
+.ay-item b{font-weight:600;color:var(--ay-ink)}
+.ay-sub{font-size:14px;color:var(--ay-dim)}
+.ay-line{display:flex;align-items:center;gap:8px}
+.ay-line>:first-child{flex:1}
+#allyou button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#allyou button.ay-check{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left;padding:10px 0;border-bottom:1px solid var(--ay-line);border-radius:0}
+#allyou button.ay-check:last-child{border-bottom:0}
+.ay-ring{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #85868f;display:grid;place-items:center;color:#fff}
+.ay-ring svg{width:15px;height:15px;visibility:hidden}
+[aria-pressed=true] .ay-ring{background:var(--ay-green);border-color:var(--ay-green)}
+[aria-pressed=true] .ay-ring svg{visibility:visible}
+[aria-pressed=true] .ay-name{text-decoration:line-through;color:var(--ay-dim)}
+.ay-count{font-size:14px;font-weight:600;color:var(--ay-dim)}
+.ay-count.met{color:var(--ay-green)}
+.ay-bar{height:5px;border-radius:3px;background:var(--ay-line);margin:8px 0 6px;overflow:hidden}
+.ay-bar i{display:block;height:100%;border-radius:3px;background:var(--ay-green)}
+#allyou button.ay-step{width:44px;height:44px;font-size:24px;line-height:1;color:var(--ay-green)}
+#allyou button.ay-step:disabled{color:#b9bac2;cursor:default}
+html,body{overflow-x:clip}   /* the slide must not widen the page */
+#ayBar{position:fixed;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}
+#ayBar>div{max-width:480px;margin:0 auto;display:flex;padding:5px;background:#fff;border:1px solid var(--ay-line);border-radius:22px;width:calc(100% - 24px);pointer-events:auto}
+#allyou #ayBar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;border-radius:17px;color:#4a4b53}
+#allyou #ayBar button[aria-current=page]{color:var(--ay-green);background:#e6f2f0;font-weight:600}
+#ayBar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#allyou button:focus-visible,#pageDots button:focus-visible{outline:3px solid var(--ay-ink);outline-offset:-2px}
+
+/* The dots shared by both pages */
+#pageDots{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);height:36px;z-index:6;display:flex;justify-content:center;pointer-events:none}
+/* Fades the page out behind the dots, so words don't run through them */
+#pageDots::before{content:"";position:absolute;z-index:-1;inset:-14px 0 calc(-1*env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 16px)}
+body.on-allyou #pageDots::before{top:-34px;background:linear-gradient(rgba(240,237,251,0),#f0edfb 34px)}
+#pageDots button{pointer-events:auto;width:38px;height:36px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text)}
+#pageDots button i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.35}
+#pageDots button[aria-current=page] i{opacity:1}
+body.on-allyou #pageDots button{color:#1d2b53}
+#app.wrap{padding-bottom:84px}
+@media (prefers-reduced-motion:no-preference){
+  .from-right{animation:ayR .24s ease-out} .from-left{animation:ayL .24s ease-out}
+  @keyframes ayR{from{transform:translateX(60px);opacity:0}}
+  @keyframes ayL{from{transform:translateX(-60px);opacity:0}}
+}

@@ -10,8 +10,8 @@
 // open the app and read what is cached.
 // ============================================================================
 
-const CACHE = 'open-brain-v1';
-const SHELL = ['./', './index.html', './config.js', './manifest.json'];
+const CACHE = 'open-brain-v2';
+const SHELL = ['./', './index.html', './config.js', './manifest.json', './allyou.js', './allyou.css'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
