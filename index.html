@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f0d9c8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#4b2e21" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
 <title>My Open Brain</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
@@ -12,11 +12,11 @@
   :root{
     /* "Terracotta and sage": warm paper, clay buttons, sage and gold inks */
     color-scheme:light;
-    --bg:#f8efe6; --card:#fffaf4; --card2:#fffdfa;
-    --line:#ead8c9; --field-line:#9c8270; --text:#3b2a22; --dim:#6f584b;
+    --bg:#fbf6ec; --card:#fffaf4; --card2:#fffdfa;
+    --line:#e8dcc8; --field-line:#9c8270; --text:#3b2a22; --dim:#6f584b;
     --accent:#b4532f; --accent-dim:#964323; --on-accent:#fffaf5; --stitch:#eebfa6;
     --ok:#5f7350; --warn:#b7791f; --bad:#a63a2b;
-    --band:#f0d9c8; --band-dim:#69493a; --rule:#d99a7c;
+    --rule:#d99a7c;
     --ok-bg:#ebf0e2; --ok-line:#c2cfb2; --ok-text:#435534;
     --err-bg:#f9e6de; --err-line:#e3b8a8; --err-text:#8a2c1d;
     --work-bg:#f7e6da; --work-line:#e3bfa8; --work-text:#7f381d;
@@ -25,21 +25,21 @@
     --ink-gold:#8f5e10;  --ink-gray:#6b5a4f;
     --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
   }
-  /* "Candlelight": used when the phone or computer is in dark mode */
+  /* Charcoal: used when the phone or computer is in dark mode */
   @media (prefers-color-scheme:dark){
     :root{
       color-scheme:dark;
-      --bg:#211712; --card:#2f221b; --card2:#271b15;
-      --line:#503b2f; --field-line:#957a69; --text:#f6e8dc; --dim:#cbb09f;
-      --accent:#e8a07b; --accent-dim:#f2b798; --on-accent:#2c150b; --stitch:#94502f;
+      --bg:#1b1b1d; --card:#28282b; --card2:#212124;
+      --line:#3d3d41; --field-line:#85858c; --text:#f2efea; --dim:#b9b4ad;
+      --accent:#e08a62; --accent-dim:#eda584; --on-accent:#2a130a; --stitch:#8f4a2c;
       --ok:#a9bf95; --warn:#dba94a; --bad:#e58e78;
-      --band:#4b2e21; --band-dim:#e0c3b1; --rule:#8d543b;
-      --ok-bg:#2a3020; --ok-line:#4a5836; --ok-text:#c5daa9;
-      --err-bg:#3b231c; --err-line:#6d4033; --err-text:#f3b7a5;
-      --work-bg:#362819; --work-line:#5f472d; --work-text:#ecc79e;
-      --warn-bg:#382c14; --warn-line:#665125; --warn-text:#f0cf85;
-      --ink-brown:#eba889; --ink-green:#b5c9a2; 
-      --ink-gold:#e4ba6b;  --ink-gray:#cdbaad;
+      --rule:#8a5039;
+      --ok-bg:#262e24; --ok-line:#45543f; --ok-text:#c5daa9;
+      --err-bg:#3a2523; --err-line:#6a423c; --err-text:#f3b7a5;
+      --work-bg:#352a25; --work-line:#5c4437; --work-text:#efc3aa;
+      --warn-bg:#352d1c; --warn-line:#60502c; --warn-text:#f0cf85;
+      --ink-brown:#eb9f7c; --ink-green:#b5c9a2; 
+      --ink-gold:#e2bb70;  --ink-gray:#c3bfb9;
     }
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -59,17 +59,13 @@
   .auth-toggle a{color:var(--ink-brown);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   #authLang{margin-top:22px}
 
-  /* The band of color runs to the edges of the screen, whatever its width */
-  header{background:var(--band);margin:-20px 0 20px;padding:20px 0 20px;
-         box-shadow:0 0 0 100vmax var(--band);clip-path:inset(-100vmax -100vmax 0)}
-  header .status,header .mini,#today,#ponder{color:var(--band-dim)}
-  header .mini{border-color:var(--rule)}
+  header{margin-bottom:20px;padding-bottom:20px;border-bottom:2px solid var(--accent)}
   .topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   header h1{font-size:22px;flex:1;min-width:140px}
   .greeting{padding:16px 0 4px}
-  #today{font-size:14px;font-style:italic}
+  #today{color:var(--dim);font-size:14px;font-style:italic}
   #hello{font-size:28px;line-height:1.25;margin:2px 0 4px}
-  #ponder{font-size:15px;line-height:1.5}
+  #ponder{color:var(--dim);font-size:15px;line-height:1.5}
   @media (max-width:560px){
     #hello{font-size:26px}
   }
