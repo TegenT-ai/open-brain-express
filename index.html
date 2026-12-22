@@ -479,7 +479,7 @@ sb.auth.onAuthStateChange((_e, session) => {
 // Reads and writes the allyou_items table (see allyou.sql). The database only
 // ever returns rows that belong to the person signed in.
 // ===========================================================================
-function allYouStore(me){
+function tableStore(me){
   const table = () => sb.from('allyou_items');
   const must = ({ data, error }) => { if (error) throw error; return data; };
   return {
@@ -506,7 +506,7 @@ async function openAllYou(){
   const me = user.id;
   const { error } = await sb.from('allyou_items').select('kind').limit(1);
   if (['PGRST205','42P01'].includes(error?.code) || user?.id !== me) return;
-  AllYou.start(allYouStore(me));
+  AllYou.start(tableStore(me));
 }
 
 async function start(){
