@@ -21,6 +21,7 @@
 // safely saved either way.
 // ============================================================================
 
+import { SERVICE_KEY, isServiceCaller } from '../_shared/keys.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { callLLMForJSON, generateEmbedding, corsHeaders, jsonResponse } from '../_shared/ai.ts'
 import { saveThoughtChunksSafe } from '../_shared/thought-chunks.ts'
@@ -29,7 +30,7 @@ import { saveThoughtChunksSafe } from '../_shared/thought-chunks.ts'
 // You do NOT create them yourself — Supabase reserves the SUPABASE_ prefix and
 // will reject any secret you try to add with that name.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const SERVICE_ROLE_KEY = SERVICE_KEY
 
 // Very short thoughts ("ok", "todo") aren't worth an AI call.
 const MIN_LENGTH_FOR_ENRICHMENT = 20
@@ -55,6 +56,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
+  // Only the database trigger / schedule may call this (they send the secret key).
+  if (!isServiceCaller(req)) return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
 
   try {
     const payload = await req.json()
@@ -136,14 +139,15 @@ Deno.serve(async (req) => {
       console.log(`[enrich] ${thoughtId}: no embedding — thought will not be searchable by meaning yet`)
     }
 
-    // Write everything we managed to produce back onto the row.
+    // Write back only what we managed to produce. If a step failed, its field is
+    // left alone, so re-running this never replaces a good result with a blank.
     const { error: updateError } = await supabase
       .from('thoughts')
       .update({
-        tags,
-        category,
-        summary,
-        embedding,
+        ...(tags.length > 0 ? { tags } : {}),
+        ...(category ? { category } : {}),
+        ...(summary ? { summary } : {}),
+        ...(embedding ? { embedding } : {}),
         enriched_at: new Date().toISOString(),
       })
       .eq('id', thoughtId)
@@ -160,7 +164,19 @@ Deno.serve(async (req) => {
     // thoughts (most voice notes, most Telegram messages) are under the
     // chunker's minimum and this is a no-op for them.
     // ---------------------------------------------------------------------
-    const chunksWritten = await saveThoughtChunksSafe(supabase, thoughtId, content, 'enrich-thought', 'summary', userId)
+    // Re-chunking replaces the old chunks, so skip it when embeddings are not
+    // working and this thought already has chunks that have them.
+    let keepExistingChunks = false
+    if (!embedding) {
+      const { data: existing, error: existingError } = await supabase
+        .from('thought_chunks').select('chunk_index')
+        .eq('thought_id', thoughtId).eq('origin', 'summary')
+        .not('embedding', 'is', null).limit(1)
+      keepExistingChunks = Boolean(existingError) || (existing?.length ?? 0) > 0
+    }
+    const chunksWritten = keepExistingChunks
+      ? 0
+      : await saveThoughtChunksSafe(supabase, thoughtId, content, 'enrich-thought', 'summary', userId)
 
     // ---------------------------------------------------------------------
     // STEP 3 — build the graph

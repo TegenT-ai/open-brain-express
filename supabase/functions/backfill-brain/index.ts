@@ -48,6 +48,7 @@
 //     url_sources: {done,remaining,failed}, stopped_early, elapsed_ms }
 // ============================================================================
 
+import { SERVICE_KEY, isServiceCaller } from '../_shared/keys.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { generateEmbedding, corsHeaders, jsonResponse } from '../_shared/ai.ts'
 import { saveThoughtChunksSafe } from '../_shared/thought-chunks.ts'
@@ -69,7 +70,7 @@ async function withoutSource(supabase: any, thoughtIds: string[]): Promise<Set<s
 }
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const SERVICE_ROLE_KEY = SERVICE_KEY
 
 // Supabase edge workers are cut off around 150s. Stop starting new items well
 // before that so the in-flight one can finish and the response still writes.
@@ -84,6 +85,8 @@ const EST_USD_PER_CHAR = 0.02 / 1_000_000 / 4
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
   if (req.method !== 'POST') return jsonResponse({ ok: false, error: 'Method not allowed' }, 405)
+  // Only the database trigger / schedule may call this (they send the secret key).
+  if (!isServiceCaller(req)) return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY)
   const startedAt = Date.now()

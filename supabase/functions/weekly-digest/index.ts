@@ -14,12 +14,13 @@
 // bottom of this file.
 // ============================================================================
 
+import { SERVICE_KEY, isServiceCaller } from '../_shared/keys.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { callLLM, corsHeaders, jsonResponse } from '../_shared/ai.ts'
 import { saveThoughtRow } from '../_shared/save-thought.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const SERVICE_ROLE_KEY = SERVICE_KEY
 
 // Below this, a week is too thin to be worth summarising. Writing "you saved
 // two things" is worse than writing nothing.
@@ -37,6 +38,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
+  // Only the database trigger / schedule may call this (they send the secret key).
+  if (!isServiceCaller(req)) return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
 
   try {
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY)

@@ -30,6 +30,26 @@ const CHAT_MODEL = Deno.env.get('LLM_MODEL') ?? 'anthropic/claude-haiku-4.5'
 const EMBEDDING_MODEL = Deno.env.get('EMBEDDING_MODEL') ?? 'openai/text-embedding-3-small'
 const EMBEDDING_DIMENSIONS = 1536
 
+// FREE_FALLBACK_MODELS are tried in order when CHAT_MODEL is a free model
+// (its name ends in ":free") and it is busy, broken, or gives a useless answer.
+// Free models are shared by many people and are often rate-limited.
+//
+// Every name here MUST end in ":free", so falling back can never cost money.
+// If CHAT_MODEL is a paid model, this list is ignored.
+const FREE_FALLBACK_MODELS = [
+  'nvidia/nemotron-3.5-lightning:free',
+  'recursive/flint-v1.1:free',
+  'z-ai/glm-5.3:free',
+]
+
+// Some free models "think" before answering, and that counts towards the
+// answer's length limit. Without extra room they run out before replying.
+const FREE_MODEL_EXTRA_TOKENS = 2000
+
+// All attempts for one request must fit in this, because Supabase stops a
+// function after about 150 seconds.
+const LLM_TOTAL_BUDGET_MS = 75_000
+
 // TRANSCRIPTION_MODEL turns spoken audio into text (voice notes from Telegram).
 // Whisper-class models are priced per second of audio and auto-detect the
 // spoken language, which matters here — do not swap in a model that requires
@@ -83,7 +103,7 @@ function logUsage(entry: {
   if (!entry.userId) return   // nothing to attribute it to
 
   const url = Deno.env.get('SUPABASE_URL')
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const key = Deno.env.get('BRAIN_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!url || !key) return
 
   const work = fetch(`${url}/rest/v1/llm_usage`, {
@@ -142,6 +162,7 @@ export async function callLLM(opts: {
   timeoutMs?: number
   userId?: string      // who to bill this to, for the cost display
   source?: string      // which function spent it
+  accept?: (text: string) => boolean   // return false to try the next free model
 }): Promise<string | null> {
   if (!OPENROUTER_KEY) {
     console.error('[ai] OPENROUTER_API_KEY is not set — skipping LLM call')
@@ -152,52 +173,75 @@ export async function callLLM(opts: {
   if (opts.systemPrompt) messages.push({ role: 'system', content: opts.systemPrompt })
   messages.push({ role: 'user', content: opts.prompt })
 
-  try {
-    const res = await fetch(OPENROUTER_CHAT_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: CHAT_MODEL,
-        messages,
-        max_tokens: opts.maxTokens ?? 1024,
-        // Asks OpenRouter to report what this call actually cost, rather than
-        // us guessing from a price list that goes stale.
-        usage: { include: true },
-      }),
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
-    })
+  const usingFree = CHAT_MODEL.endsWith(':free')
+  const models = usingFree
+    ? [CHAT_MODEL, ...FREE_FALLBACK_MODELS.filter(m => m !== CHAT_MODEL)]
+    : [CHAT_MODEL]
+  const maxTokens = (opts.maxTokens ?? 1024) + (usingFree ? FREE_MODEL_EXTRA_TOKENS : 0)
+  const perCallMs = opts.timeoutMs ?? 30_000
+  const deadline = Date.now() + Math.max(LLM_TOTAL_BUDGET_MS, perCallMs)
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '')
-      console.error(`[ai] LLM HTTP ${res.status}: ${errText.slice(0, 300)}`)
-      return null
+  for (const model of models) {
+    const remainingMs = deadline - Date.now()
+    if (remainingMs < 1_000) break
+
+    try {
+      const res = await fetch(OPENROUTER_CHAT_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENROUTER_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: maxTokens,
+          // Asks OpenRouter to report what this call actually cost, rather than
+          // us guessing from a price list that goes stale.
+          usage: { include: true },
+        }),
+        signal: AbortSignal.timeout(Math.min(perCallMs, remainingMs)),
+      })
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '')
+        console.error(`[ai] LLM HTTP ${res.status} (${model}): ${errText.slice(0, 300)}`)
+        // A bad key or a spending limit affects every model, so stop here.
+        if ([401, 402, 403].includes(res.status)) return null
+        continue
+      }
+
+      const data = await res.json()
+      const text = data?.choices?.[0]?.message?.content
+      const usable = typeof text === 'string' && text.trim() !== ''
+
+      // Log before judging the answer: an unusable one still used tokens.
+      logUsage({
+        userId: opts.userId,
+        kind: 'chat',
+        model,
+        source: opts.source,
+        promptTokens: data?.usage?.prompt_tokens ?? 0,
+        completionTokens: data?.usage?.completion_tokens ?? 0,
+        costUsd: Number(data?.usage?.cost ?? 0),
+      })
+
+      if (!usable) {
+        console.error(`[ai] LLM returned no usable text (${model})`)
+        continue
+      }
+      if (opts.accept && !opts.accept(text)) {
+        console.error(`[ai] LLM answer was not in the expected format (${model}). First 300 chars:`, text.slice(0, 300))
+        continue
+      }
+
+      return text.trim()
+    } catch (err) {
+      console.error(`[ai] LLM call failed (${model}):`, String(err))
     }
-
-    const data = await res.json()
-    const text = data?.choices?.[0]?.message?.content
-    if (typeof text !== 'string' || !text.trim()) {
-      console.error('[ai] LLM returned no usable text')
-      return null
-    }
-
-    logUsage({
-      userId: opts.userId,
-      kind: 'chat',
-      model: CHAT_MODEL,
-      source: opts.source,
-      promptTokens: data?.usage?.prompt_tokens ?? 0,
-      completionTokens: data?.usage?.completion_tokens ?? 0,
-      costUsd: Number(data?.usage?.cost ?? 0),
-    })
-
-    return text.trim()
-  } catch (err) {
-    console.error('[ai] LLM call failed:', String(err))
-    return null
   }
+
+  return null
 }
 
 
@@ -208,6 +252,22 @@ export async function callLLM(opts: {
 // object out rather than giving up, because a parse failure here would mean a
 // thought never gets tagged.
 // ---------------------------------------------------------------------------
+function parseJSONObject(raw: string): Record<string, unknown> | null {
+  const candidates = [
+    raw,                                                  // plain JSON
+    raw.match(/```(?:json)?\s*([\s\S]*?)```/)?.[1],       // inside ```json fences
+    raw.match(/\{[\s\S]*\}/)?.[0],                        // the outermost { ... }
+  ]
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    try {
+      const value = JSON.parse(candidate.trim())
+      if (value && typeof value === 'object' && !Array.isArray(value)) return value
+    } catch { /* try the next way of reading it */ }
+  }
+  return null
+}
+
 export async function callLLMForJSON<T = Record<string, unknown>>(opts: {
   prompt: string
   systemPrompt?: string
@@ -215,32 +275,8 @@ export async function callLLMForJSON<T = Record<string, unknown>>(opts: {
   userId?: string
   source?: string
 }): Promise<T | null> {
-  const raw = await callLLM(opts)
-  if (!raw) return null
-
-  // Straight parse first
-  try {
-    return JSON.parse(raw) as T
-  } catch { /* fall through */ }
-
-  // Strip ```json fences if present
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/)
-  if (fenced) {
-    try {
-      return JSON.parse(fenced[1].trim()) as T
-    } catch { /* fall through */ }
-  }
-
-  // Last resort: grab the outermost { ... }
-  const braced = raw.match(/\{[\s\S]*\}/)
-  if (braced) {
-    try {
-      return JSON.parse(braced[0]) as T
-    } catch { /* fall through */ }
-  }
-
-  console.error('[ai] Could not parse JSON from LLM. First 300 chars:', raw.slice(0, 300))
-  return null
+  const raw = await callLLM({ ...opts, accept: text => parseJSONObject(text) !== null })
+  return raw ? parseJSONObject(raw) as T | null : null
 }
 
 

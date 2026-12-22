@@ -29,12 +29,13 @@
 // without the right key are refused below.
 // ============================================================================
 
+import { SERVICE_KEY } from '../_shared/keys.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { generateEmbedding, corsHeaders } from '../_shared/ai.ts'
 import { saveThoughtRow } from '../_shared/save-thought.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const SERVICE_ROLE_KEY = SERVICE_KEY
 const MCP_ACCESS_KEY = Deno.env.get('MCP_ACCESS_KEY') ?? ''
 
 // Which brain this server serves. Set during setup, right after you create

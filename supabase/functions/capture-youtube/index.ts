@@ -26,6 +26,7 @@
 // then tags it and links it into your graph automatically.
 // ============================================================================
 
+import { PUBLIC_KEY, SERVICE_KEY } from '../_shared/keys.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { callLLM, corsHeaders, jsonResponse } from '../_shared/ai.ts'
 import { decodeEntities } from '../_shared/text.ts'
@@ -33,8 +34,8 @@ import { saveThoughtRow } from '../_shared/save-thought.ts'
 import { saveThoughtSourceSafe } from '../_shared/thought-sources.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
+const SERVICE_ROLE_KEY = SERVICE_KEY
+const ANON_KEY = PUBLIC_KEY
 const SUPADATA_KEY = Deno.env.get('SUPADATA_API_KEY') ?? ''   // optional
 
 interface VideoContent {
