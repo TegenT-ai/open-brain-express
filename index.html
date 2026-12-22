@@ -10,18 +10,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
 <style>
   :root{
-    /* "Terracotta and sage": warm paper, clay buttons, sage and gold inks */
+    /* "Walnut and sage": warm paper, walnut buttons, sage and gold inks */
     color-scheme:light;
     --bg:#fbf6ec; --card:#fffaf4; --card2:#fffdfa;
     --line:#e8dcc8; --field-line:#9c8270; --text:#3b2a22; --dim:#6f584b;
-    --accent:#b4532f; --accent-dim:#964323; --on-accent:#fffaf5; --stitch:#eebfa6;
+    --accent:#5c4030; --accent-dim:#472f22; --on-accent:#fffaf5; --stitch:#c9a78c;
     --ok:#5f7350; --warn:#b7791f; --bad:#a63a2b;
-    --rule:#d99a7c;
+    --rule:#c4a78f;
     --ok-bg:#ebf0e2; --ok-line:#c2cfb2; --ok-text:#435534;
     --err-bg:#f9e6de; --err-line:#e3b8a8; --err-text:#8a2c1d;
-    --work-bg:#f7e6da; --work-line:#e3bfa8; --work-text:#7f381d;
+    --work-bg:#f1e7dc; --work-line:#d5c0ac; --work-text:#5c4030;
     --warn-bg:#fbefd0; --warn-line:#e3c987; --warn-text:#6b4a0c;
-    --ink-brown:#a84a28; --ink-green:#55694a; 
+    --ink-brown:#5c4030; --ink-green:#55694a; 
     --ink-gold:#8f5e10;  --ink-gray:#6b5a4f;
     --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
   }
@@ -31,14 +31,14 @@
       color-scheme:dark;
       --bg:#1b1b1d; --card:#28282b; --card2:#212124;
       --line:#3d3d41; --field-line:#85858c; --text:#f2efea; --dim:#b9b4ad;
-      --accent:#e08a62; --accent-dim:#eda584; --on-accent:#2a130a; --stitch:#8f4a2c;
+      --accent:#c9a78c; --accent-dim:#dabfa8; --on-accent:#211712; --stitch:#7d5f49;
       --ok:#a9bf95; --warn:#dba94a; --bad:#e58e78;
-      --rule:#8a5039;
+      --rule:#6e5644;
       --ok-bg:#262e24; --ok-line:#45543f; --ok-text:#c5daa9;
       --err-bg:#3a2523; --err-line:#6a423c; --err-text:#f3b7a5;
-      --work-bg:#352a25; --work-line:#5c4437; --work-text:#efc3aa;
+      --work-bg:#322b26; --work-line:#574a40; --work-text:#e0c9b6;
       --warn-bg:#352d1c; --warn-line:#60502c; --warn-text:#f0cf85;
-      --ink-brown:#eb9f7c; --ink-green:#b5c9a2; 
+      --ink-brown:#d3b49b; --ink-green:#b5c9a2; 
       --ink-gold:#e2bb70;  --ink-gray:#c3bfb9;
     }
   }
@@ -145,7 +145,7 @@
 
   #drop{border:2px dashed var(--line);border-radius:6px;padding:34px 18px;
         text-align:center;color:var(--dim);cursor:pointer}
-  #drop.over{border-color:var(--accent);background:rgba(180,83,47,.08)}
+  #drop.over{border-color:var(--accent);background:rgba(92,64,48,.08)}
 
   /* A note is a journal page: the date in the margin, a ruled line, the entry */
   .thought{display:grid;grid-template-columns:58px minmax(0,1fr);background:var(--card);
