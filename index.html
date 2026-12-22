@@ -500,11 +500,20 @@ function allYouStore(me){
   };
 }
 
+// AllYou only appears once its table exists, so a brain without it looks the same as ever.
+async function openAllYou(){
+  if (window.allYouStore) return AllYou.start(window.allYouStore);
+  const me = user.id;
+  const { error } = await sb.from('allyou_items').select('kind').limit(1);
+  if (['PGRST205','42P01'].includes(error?.code) || user?.id !== me) return;
+  AllYou.start(allYouStore(me));
+}
+
 async function start(){
   $('auth').style.display = 'none';
   // This also runs when the sign-in quietly renews, so don't leave AllYou
   if (!AllYou.showing) $('app').style.display = 'block';
-  AllYou.start(window.allYouStore || allYouStore(user.id));
+  openAllYou();
   applyLanguage();
   $('statusText').textContent = t.connecting;
   const { error } = await sb.from('thoughts').select('id', { count:'exact', head:true });
