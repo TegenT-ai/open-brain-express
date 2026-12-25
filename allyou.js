@@ -145,7 +145,7 @@ const AllYou = (() => {
   }
 
   function build(){
-    document.body.insertAdjacentHTML('beforeend', `<div id="allyou" hidden><div class="ay-in"><div id="ayPage"></div><p id="ayNote" class="ay-sub" role="status" style="margin:12px 14px"></p></div>
+    document.body.insertAdjacentHTML('beforeend', `<div id="allyou" hidden><div class="ay-in"><button class="mini themeBtn" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button><div id="ayPage"></div><p id="ayNote" class="ay-sub" role="status" style="margin:12px 14px"></p></div>
       <div id="ayBar" role="navigation" aria-label="AllYou"><div>${TABS.map(([id, name]) => `<button data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${name}</button>`).join('')}</div></div></div>
       <div id="pageDots" role="navigation" aria-label="Pages"><button data-page="brain" aria-label="Open Brain" aria-current="page"><i></i></button><button data-page="allyou" aria-label="AllYou"><i></i></button></div>`);
     el('pageDots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.page); };

@@ -1,8 +1,9 @@
 /* AllYou: the second page. It takes its colors from Open Brain's palette in
    index.html, so both pages match by day and by night. */
 #allyou{color:var(--text);font:16px/1.5 var(--serif);min-height:100vh}
-#allyou .ay-in{max-width:640px;margin:0 auto;padding:14px 16px calc(150px + env(safe-area-inset-bottom))}
+#allyou .ay-in{position:relative;max-width:640px;margin:0 auto;padding:14px 16px calc(150px + env(safe-area-inset-bottom))}
 #allyou h1{font-size:22px;font-weight:600;color:var(--text);padding:6px 0 14px;margin-bottom:18px;border-bottom:2px solid var(--accent)}
+#allyou .themeBtn{position:absolute;top:14px;right:16px}
 #allyou h2{font-size:15px;font-weight:400;font-style:italic;color:var(--dim);margin:20px 0 6px 4px}
 .ay-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 16px}
 .ay-item{padding:12px 0;border-bottom:1px solid var(--line)}

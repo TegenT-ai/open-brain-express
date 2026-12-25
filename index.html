@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf6ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6ec">
+<script>
+// Light unless this device chose dark. Runs before anything is drawn, so the
+// page never flashes the wrong look while opening.
+function setTheme(dark){
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1b1b1d' : '#fbf6ec';
+}
+try { setTheme(localStorage.getItem('ob_theme') === 'dark'); } catch { setTheme(false); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.themeBtn')) return;
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  setTheme(dark);
+  try { localStorage.setItem('ob_theme', dark ? 'dark' : 'light'); } catch {}
+});
+</script>
 <title>My Open Brain</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -27,22 +41,20 @@
     --ink-gold:#8f5e10;  --ink-gray:#6b5a4f;
     --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
   }
-  /* Charcoal: used when the phone or computer is in dark mode */
-  @media (prefers-color-scheme:dark){
-    :root{
-      color-scheme:dark;
-      --bg:#1b1b1d; --card:#28282b; --card2:#212124;
-      --line:#3d3d41; --field-line:#85858c; --text:#f2efea; --dim:#b9b4ad;
-      --accent:#c9a78c; --accent-dim:#dabfa8; --on-accent:#211712; --stitch:#7d5f49;
-      --ok:#a9bf95; --warn:#dba94a; --bad:#e58e78;
-      --rule:#6e5644;
-      --ok-bg:#262e24; --ok-line:#45543f; --ok-text:#c5daa9;
-      --err-bg:#3a2523; --err-line:#6a423c; --err-text:#f3b7a5;
-      --work-bg:#322b26; --work-line:#574a40; --work-text:#e0c9b6;
-      --warn-bg:#352d1c; --warn-line:#60502c; --warn-text:#f0cf85;
-      --ink-brown:#d3b49b; --ink-green:#b5c9a2; 
-      --ink-gold:#e2bb70;  --ink-gray:#c3bfb9;
-    }
+  /* Charcoal: used after tapping the moon button. The choice is remembered on this device. */
+  :root[data-theme=dark]{
+    color-scheme:dark;
+    --bg:#1b1b1d; --card:#28282b; --card2:#212124;
+    --line:#3d3d41; --field-line:#85858c; --text:#f2efea; --dim:#b9b4ad;
+    --accent:#c9a78c; --accent-dim:#dabfa8; --on-accent:#211712; --stitch:#7d5f49;
+    --ok:#a9bf95; --warn:#dba94a; --bad:#e58e78;
+    --rule:#6e5644;
+    --ok-bg:#262e24; --ok-line:#45543f; --ok-text:#c5daa9;
+    --err-bg:#3a2523; --err-line:#6a423c; --err-text:#f3b7a5;
+    --work-bg:#322b26; --work-line:#574a40; --work-text:#e0c9b6;
+    --warn-bg:#352d1c; --warn-line:#60502c; --warn-text:#f0cf85;
+    --ink-brown:#d3b49b; --ink-green:#b5c9a2; 
+    --ink-gold:#e2bb70;  --ink-gray:#c3bfb9;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -76,6 +88,9 @@
   .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
   .mini{background:none;border:1px solid var(--line);color:var(--dim);
         font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px}
+  .themeBtn{display:inline-grid;place-items:center;vertical-align:middle;width:42px;height:36px;padding:0}
+  .themeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  :root:not([data-theme=dark]) .sun,:root[data-theme=dark] .moon{display:none}
   .mini:hover{color:var(--text);border-color:var(--dim)}
 
   /* The bar: one box to write, search, paste a link, speak or attach a PDF */
@@ -173,7 +188,7 @@
     <span id="authSwitchText">No account yet?</span>
     <a id="authSwitch">Create one</a>
   </div>
-  <div id="authLang"><button class="mini" id="langBtn2">ES</button></div>
+  <div id="authLang"><button class="mini" id="langBtn2">ES</button> <button class="mini themeBtn" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button></div>
 </div>
 
 <div class="wrap" id="app" style="display:none">
@@ -182,6 +197,7 @@
     <h1>Open Brain</h1>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText"></span></div>
     <span class="status" id="spend" title=""></span>
+    <button class="mini themeBtn" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
     <button class="mini" id="langBtn">ES</button>
     <button class="mini" id="signout">sign out</button>
     </div>
@@ -247,7 +263,7 @@ const T = {
     signIn:'Sign in', createAccount:'Create account',
     noAccount:'No account yet?', haveAccount:'Already have one?', createOne:'Create one',
     connecting:'connecting…', connected:'connected', dbError:'database error',
-    signOut:'sign out',
+    signOut:'sign out', theme:'Switch between light and dark',
     hello:['Good morning','Good afternoon','Good evening'],
     ponder:['What are you grateful for today?','What did you learn today?','Where did you practice patience?',
             'What are you tending right now?','What would you like to remember about today?',
@@ -301,7 +317,7 @@ const T = {
     signIn:'Entrar', createAccount:'Crear cuenta',
     noAccount:'¿Todavía no tienes cuenta?', haveAccount:'¿Ya tienes una?', createOne:'Crear una',
     connecting:'conectando…', connected:'conectado', dbError:'error de base de datos',
-    signOut:'salir',
+    signOut:'salir', theme:'Cambiar entre claro y oscuro',
     hello:['Buenos días','Buenas tardes','Buenas noches'],
     ponder:['¿Qué agradeces hoy?','¿Qué aprendiste hoy?','¿Dónde practicaste la paciencia?',
             '¿Qué estás cultivando ahora?','¿Qué te gustaría recordar de hoy?',
@@ -384,6 +400,8 @@ function applyLanguage(){
   txt('barSave', t.save); txt('barSearch', t.search);
   txt('pdfRemove', t.remove); txt('closeSearch', t.closeSearch);
   for (const [id, v] of [['barClip', t.attach], ['barMic', t.mic]]){ $(id).title = v; $(id).setAttribute('aria-label', v); }
+
+  document.querySelectorAll('.themeBtn').forEach(b => { b.title = t.theme; b.setAttribute('aria-label', t.theme); });
 
   const label = lang === 'es' ? 'EN' : 'ES';
   txt('langBtn', label); txt('langBtn2', label);
