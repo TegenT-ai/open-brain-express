@@ -42,7 +42,7 @@ const AllYou = (() => {
   };
   const TABS = [['calendar','Calendar'],['goals','Goals'],['calories','Calories'],['workouts','Workouts'],['people','People']];
   const tabs = {}, actions = {}, typing = {};
-  let store, items = null, failed = false, tab = 'goals', page = 'brain', ready = false, listening = false;
+  let store, items = null, failed = false, tab = 'calendar', page = 'brain', ready = false, listening = false;
   let version = 0, waiting = 0, queue = Promise.resolve(), sheets = [];
   const PAGES = { home:'home', brain:'app', allyou:'allyou' }, order = Object.keys(PAGES), scrolls = {};
 
@@ -309,8 +309,9 @@ const AllYou = (() => {
       <div id="ayBar" role="navigation" aria-label="AllYou"><div>${TABS.map(([id, name]) => `<button data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${name}</button>`).join('')}</div></div></div>
       <div id="pageDots" role="navigation" aria-label="Pages"><button data-page="home" aria-label="${Home.title()}">${Home.icon}</button><button data-page="brain" aria-label="Open Brain" aria-current="page"><i></i></button><button data-page="allyou" aria-label="AllYou"><i></i></button></div>`);
     el('pageDots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.page); };
-    el('home').onclick = e => { if (e.target.closest('[data-term]')) return Terms.open(); const b = e.target.closest('[data-open]'); if (b){ scrolls[b.dataset.open] = 0; go(b.dataset.open); } };
-    el('ayBar').onclick = e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; draw(); tabs[tab].open?.(); scrollTo(0, 0); } };
+    el('home').onclick = e => { if (e.target.closest('[data-term]')) return Terms.open(); const b = e.target.closest('[data-open]'); if (b){ if (b.dataset.open === 'allyou') pick('calendar'); scrolls[b.dataset.open] = 0; go(b.dataset.open); } };   // the tile always starts on Calendar
+    const pick = name => { tab = name; draw(); tabs[tab].open?.(); };
+    el('ayBar').onclick = e => { const b = e.target.closest('button'); if (b){ pick(b.dataset.tab); scrollTo(0, 0); } };
     const root = el('allyou'), owner = t => sheets.find(s => s.box.contains(t));
     root.addEventListener('click', e => {
       const b = e.target.closest('[data-do]');
@@ -333,7 +334,7 @@ const AllYou = (() => {
     // Signed out: take everything personal off the screen.
     stop(){
       if (!ready) return;
-      ready = false; items = null; page = 'brain'; sheets = [];
+      ready = false; items = null; page = 'brain'; tab = 'calendar'; sheets = [];
       for (const t of Object.values(tabs)) t.stop?.();
       for (const id of ['home', 'allyou', 'pageDots']) el(id).remove();
       document.body.classList.remove('on-allyou');
