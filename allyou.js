@@ -77,12 +77,17 @@ const AllYou = (() => {
     }, { passive:true });
     addEventListener('touchend', e => {
       if (!from) return;
-      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y, onBar = !!from.closest('#ayBar');
       from = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
       if (String(getSelection())) return;               // selecting text, not swiping
       const by = dx < 0 ? 1 : -1;
-      if (page === 'allyou' && items && tabs[tab].swipe?.(by)) return slide(el('ayPage'), by > 0);   // the tab used it, so stay on this page
+      // In AllYou, a swipe moves within the tab if it can, then to the next tab. On the bottom bar it always changes tabs.
+      if (page === 'allyou'){
+        const near = TABS[TABS.findIndex(x => x[0] === tab) + by];
+        const moved = !onBar && items && tabs[tab].swipe?.(by) || near && (pick(near[0]), scrollTo(0, 0), true);
+        if (moved) return slide(el('ayPage'), by > 0);
+      }
       const next = order[order.indexOf(page) + by];
       if (next) go(next);
     }, { passive:true });
@@ -278,6 +283,7 @@ const AllYou = (() => {
     el('ayBar').querySelectorAll('button').forEach(b =>
       b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   }
+  const pick = name => { tab = name; draw(); tabs[tab].open?.(); };
   // Redrawing replaces the buttons, so put the keyboard focus back where it was.
   function focusSpot(root){
     const a = document.activeElement;
@@ -314,7 +320,6 @@ const AllYou = (() => {
       <div id="pageDots" role="navigation" aria-label="Pages"><button data-page="home" aria-label="${Home.title()}">${Home.icon}</button><button data-page="brain" aria-label="Open Brain" aria-current="page"><i></i></button><button data-page="allyou" aria-label="AllYou"><i></i></button></div>`);
     el('pageDots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.page); };
     el('home').onclick = e => { if (e.target.closest('[data-term]')) return Terms.open(); const b = e.target.closest('[data-open]'); if (b){ if (b.dataset.open === 'allyou') pick('calendar'); scrolls[b.dataset.open] = 0; go(b.dataset.open); } };   // the tile always starts on Calendar
-    const pick = name => { tab = name; draw(); tabs[tab].open?.(); };
     el('ayBar').onclick = e => { const b = e.target.closest('button'); if (b){ pick(b.dataset.tab); scrollTo(0, 0); } };
     const root = el('allyou'), owner = t => sheets.find(s => s.box.contains(t));
     root.addEventListener('click', e => {

@@ -184,7 +184,7 @@
   }
 
   const go = d => { focus = d === today() ? null : d; refresh(); };
-  // Swiping moves through Today, Month and Week. Before Today, it goes back to Open Brain.
+  // Swiping moves through Today, Month and Week. Past either end, allyou.js takes over.
   function swipe(by){
     const views = ['today','month','week'], next = views[views.indexOf(view) + by];
     if (next){ view = next; refresh(); }
