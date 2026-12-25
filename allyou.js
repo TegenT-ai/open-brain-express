@@ -309,7 +309,7 @@ const AllYou = (() => {
       <div id="ayBar" role="navigation" aria-label="AllYou"><div>${TABS.map(([id, name]) => `<button data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${name}</button>`).join('')}</div></div></div>
       <div id="pageDots" role="navigation" aria-label="Pages"><button data-page="home" aria-label="${Home.title()}">${Home.icon}</button><button data-page="brain" aria-label="Open Brain" aria-current="page"><i></i></button><button data-page="allyou" aria-label="AllYou"><i></i></button></div>`);
     el('pageDots').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.page); };
-    el('home').onclick = e => { const b = e.target.closest('[data-open]'); if (b){ scrolls[b.dataset.open] = 0; go(b.dataset.open); } };
+    el('home').onclick = e => { if (e.target.closest('[data-term]')) return Terms.open(); const b = e.target.closest('[data-open]'); if (b){ scrolls[b.dataset.open] = 0; go(b.dataset.open); } };
     el('ayBar').onclick = e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; draw(); tabs[tab].open?.(); scrollTo(0, 0); } };
     const root = el('allyou'), owner = t => sheets.find(s => s.box.contains(t));
     root.addEventListener('click', e => {

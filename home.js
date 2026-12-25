@@ -19,9 +19,6 @@ const Home = (() => {
         + '<rect class="gold" x="86" y="54" width="16" height="25"/><rect class="tube" x="86" y="37" width="16" height="42" rx="4"/><rect class="water" x="118" y="60" width="16" height="19"/><rect class="tube" x="118" y="37" width="16" height="42" rx="4"/>'
         + box(12, 96, 136, 29) + '<circle class="done" cx="25" cy="110.500" r="6"/><path class="tick" d="M22 110.500l2.300 2.300 4-4.500"/>' + line(38, 108, 78),
       en:['AllYou', 'Goals, food, workouts, calendar and people'], es:['AllYou', 'Metas, comida, ejercicio, calendario y personas'] },
-    { icon:'<path d="M4 19h16M7 15v-3M12 15V8M17 15V5"/>',
-      art:line(12, 13, 54, 'ink', 7) + box(12, 28, 136, 97) + '<text x="80" y="63">ETF</text>' + line(34, 76, 92) + line(42, 87, 76) + '<rect class="accent" x="55" y="102" width="50" height="13" rx="4"/>',
-      en:['Finance Term', 'One new term a day'], es:['Término financiero', 'Un término nuevo al día'] },
     { icon:'<path d="M9 18h6M10 21h4M8.500 15c-2-1.300-3-3.200-3-5.300a6.500 6.500 0 0 1 13 0c0 2.100-1 4-3 5.300z"/>',
       art:line(12, 13, 34, 'ink', 7) + [28, 62, 96].map((y, i) => box(12, y, 136, 29) + `<circle class="${['gold', 'done', 'accent'][i]}" cx="26" cy="${y + 14.5}" r="6"/>` + line(40, y + 8, [84, 66, 76][i]) + line(40, y + 17, [56, 80, 48][i])).join(''),
       en:['Ideas', 'A few worth building each week'], es:['Ideas', 'Algunas para construir cada semana'] },
@@ -33,7 +30,7 @@ const Home = (() => {
     draw(){
       const lang = document.documentElement.lang === 'es' ? 'es' : 'en', w = WORDS[lang];
       const date = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : undefined, { weekday:'long', month:'long', day:'numeric' });
-      return `<div class="hm-in"><header>${document.querySelector('.themeBtn').outerHTML}<p>${date}</p><h1>${w.title}</h1></header>
+      return `<div class="hm-in"><header>${document.querySelector('.themeBtn').outerHTML}<p>${date}</p><h1>${w.title}</h1></header>${Terms.card()}
         <div class="hm-grid">${APPS.map(a => { const [name, about] = a[lang]; return `<button type="button" class="hm-app" ${a.page ? `data-open="${a.page}"` : 'disabled'}>
           <svg class="hm-art" viewBox="0 0 160 125" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${a.art}</svg>
           <span class="hm-name"><span class="hm-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${a.icon}</svg></span><b>${name}</b></span>

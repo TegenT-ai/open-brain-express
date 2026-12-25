@@ -26,7 +26,23 @@
 .hm-art .tube{fill:none;stroke:var(--field-line);stroke-width:1.5}
 .hm-art :is(.track,.arc){fill:none;stroke-width:6;stroke:var(--line)} .hm-art .arc{stroke:var(--accent)}
 .hm-art .tick{fill:none;stroke:var(--card);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hm-art text{font:600 26px var(--serif);fill:var(--text);text-anchor:middle}
 #pageDots button svg{width:19px;height:19px;fill:currentColor;opacity:.45}
 #pageDots button[aria-current=page] svg{opacity:1}
 @media (min-width:620px){.hm-grid{gap:18px}}
+
+/* Term of the day: a page from a reader, like a daily verse */
+.tm-card{display:block;width:100%;margin:0 0 14px;padding:9px 14px 10px;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink-gold);border-radius:8px;cursor:pointer}
+.tm-card:active{transform:scale(.99)}
+.tm-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tm-card b{font-size:16px;font-weight:600;line-height:1.35}
+.tm-kicker{flex:none;font-size:12px;font-style:italic;color:var(--ink-gold)}
+.tm-def{display:block;font-size:14px;line-height:1.4;color:var(--dim)}
+.tm-sheet h1{font-size:28px;line-height:1.25}
+.tm-short{margin-top:4px;font-size:18px;line-height:1.5}
+.tm-sheet h2,.tm-sheet label{display:block;margin:20px 0 4px;font-size:15px;font-weight:400;font-style:italic;color:var(--ink-gold)}
+.tm-sheet label{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.tm-sheet textarea{min-height:90px}
+.tm-note{min-height:24px;margin-top:8px;font-size:14px;color:var(--dim)}
+.tm-days{display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line)}
+.tm-link{min-height:44px;padding:4px 6px;font:inherit;color:var(--ink-brown);background:none;border:0;cursor:pointer}
+.tm-link:disabled{opacity:.35;cursor:default}

@@ -10,8 +10,8 @@
 // open the app and read what is cached.
 // ============================================================================
 
-const CACHE = 'open-brain-v3';
-const SHELL = ['./', './index.html', './config.js', './manifest.json', './home.js', './home.css', './allyou.js', './allyou-people.js', './allyou-food.js',
+const CACHE = 'open-brain-v4';
+const SHELL = ['./', './index.html', './config.js', './manifest.json', './terms.js', './home.js', './home.css', './allyou.js', './allyou-people.js', './allyou-food.js',
   './allyou-gym.js', './allyou-days.js', './allyou.css', './exercises.json', './bodymap.json'];
 
 self.addEventListener('install', event => {
