@@ -5,6 +5,7 @@
 //   event     { title, start, end, allDay, location, notes, repeat, repeatEnd, skipped, people }
 //   template  { title, location, notes, allDay, time, minutes }
 //   habit     { name, weekdays, order }        weekdays: 1 is Sunday, 7 is Saturday
+//   phone     id is "calendar"   { synced, events }   from the iPhone's Calendar app, view only
 //   check     id is "<habit or event>|<day>", the same list Goals uses
 // Times are written as local clock time ("2026-12-05T15:00"), so a repeating
 // event stays at 3 PM when the clocks change.
@@ -48,7 +49,16 @@
     return null;
   }
   const order = (a, b) => b.event.allDay - a.event.allDay || a.day.localeCompare(b.day) || a.event.start.slice(11).localeCompare(b.event.start.slice(11)) || a.event.title.localeCompare(b.event.title);
-  const events = (day, list = all('event')) => list.map(e => on(e, day)).filter(Boolean).sort(order);
+  // Events the iPhone sent. They look like AllYou's own, but can only be changed on the phone.
+  const phoneEvents = () => (get('phone', 'calendar')?.events ?? []).map(e => ({ notes:'', repeat:'never', repeatEnd:null, skipped:[], people:[], ...e, phone:true }));
+  const everything = () => [...all('event'), ...phoneEvents()];
+  const find = id => get('event', id) ?? phoneEvents().find(e => e.id === id);
+  function phoneNote(){
+    const s = get('phone', 'calendar')?.synced; if (!s) return '';
+    const d = s.slice(0, 10), t = today();
+    return `<p class="ay-foot">iPhone calendar last updated ${d === t ? 'today' : d === addDays(t, -1) ? 'yesterday' : fmt(d, { month:'short', day:'numeric' })} at ${clock(s.slice(11))}.</p>`;
+  }
+  const events = (day, list = everything()) => list.map(e => on(e, day)).filter(Boolean).sort(order);
   const timeText = e => e.allDay ? 'All day' : `${clock(e.start.slice(11))} – ${clock(e.end.slice(11))}`;
   const eventRow = o => row('event', o.id, o.event.title, [timeText(o.event), safe(o.event.location)].filter(Boolean).join(' · '));
 
@@ -69,7 +79,7 @@
   const LANES = 4;
   function monthView(){
     const m = near().slice(0, 7), first = `${m}-01`, lead = weekday(first) - 1, next = toDate(first); next.setMonth(next.getMonth() + 1);
-    const days = Math.round((next - toDate(first)) / 864e5), weeks = Math.ceil((lead + days) / 7), list = all('event'), t = today();
+    const days = Math.round((next - toDate(first)) / 864e5), weeks = Math.ceil((lead + days) / 7), list = everything(), t = today();
     const week = w => {
       const dates = [...Array(7)].map((_, i) => addDays(first, w * 7 + i - lead)), daily = dates.map(d => events(d, list)), bars = new Map();
       // Join each event's days into one bar, longest first, stacked so none overlap
@@ -82,30 +92,30 @@
       const over = dates.map((_, c) => placed.some(b => b.lane >= LANES && b.from <= c && c <= b.to));
       const fits = b => b.lane < LANES - 1 || b.lane === LANES - 1 && !over.slice(b.from, b.to + 1).some(Boolean);
       return `<div class="ay-week">${dates.map((d, c) => `<button type="button" class="ay-day ${d.startsWith(m) ? '' : 'out'}" style="grid-column:${c + 1}" data-do="day" data-id="${d}" ${d === t ? 'aria-current="date"' : ''} aria-label="${fmt(d)}${daily[c].length ? ': ' + safe(daily[c].map(o => o.event.title).join(', ')) : ''}"><span>${+d.slice(8)}</span></button>`).join('')}
-        ${placed.filter(fits).map(b => `<span class="ay-event" aria-hidden="true" style="grid-column:${b.from + 1}/${b.to + 2};grid-row:${b.lane + 2}">${safe(b.o.event.title)}</span>`).join('')}
+        ${placed.filter(fits).map(b => `<span class="ay-event ${b.o.event.phone ? 'phone' : ''}" aria-hidden="true" style="grid-column:${b.from + 1}/${b.to + 2};grid-row:${b.lane + 2}">${safe(b.o.event.title)}</span>`).join('')}
         ${over.map((x, c) => x ? `<span class="ay-more" aria-hidden="true" style="grid-column:${c + 1};grid-row:${LANES + 1}">+${placed.filter(b => b.from <= c && c <= b.to && !fits(b)).length}</span>` : '').join('')}</div>`;
     };
     return mover('monthBy', fmt(first, { month:'long', year:'numeric' }), false, 'month') + `<div class="ay-card ay-month"><div class="ay-letters" aria-hidden="true">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div>${[...Array(weeks)].map((_, w) => week(w)).join('')}</div>
       <div class="ay-card">${button('eventEdit', '+ New Event', `|${focus ?? t}`)}${near().slice(0, 7) === t.slice(0, 7) ? '' : button('calToday', 'Back to Today')}</div>`;
   }
   function weekView(){
-    const start = addDays(near(), 1 - weekday(near())), dates = [...Array(7)].map((_, i) => addDays(start, i)), s = { month:'short', day:'numeric' }, list = all('event');
+    const start = addDays(near(), 1 - weekday(near())), dates = [...Array(7)].map((_, i) => addDays(start, i)), s = { month:'short', day:'numeric' }, list = everything();
     return mover('weekBy', `${fmt(start, s)} – ${fmt(dates[6], s)}`, false, 'week') + dates.map(d => head(`${fmt(d, { weekday:'long', ...s })}${d === today() ? ' · Today' : ''}`, button('eventEdit', '+', `|${d}`, `aria-label="Add event on ${fmt(d)}"`)) +
       card('', events(d, list).map(eventRow).join('') || '<div class="ay-item ay-sub">Nothing scheduled</div>')).join('') + (dates.includes(today()) ? '' : card('', button('calToday', 'Back to Today')));
   }
   const page = () => `<div class="ay-seg" role="group" aria-label="Calendar view">${[['today','Today'],['month','Month'],['week','Week']].map(([id, t]) => `<button type="button" data-do="calView" data-id="${id}" aria-pressed="${view === id}">${t}</button>`).join('')}</div>` +
-    (view === 'today' ? todayView() : view === 'month' ? monthView() : weekView());
+    (view === 'today' ? todayView() : view === 'month' ? monthView() : weekView()) + phoneNote();
 
   // ---- One event --------------------------------------------------------------------
   function showEvent(key){
     const [id, day] = key.split('|');
     sheet(() => {
-      const e = get('event', id), o = e && on(e, day); if (!o) return null;
+      const e = find(id), o = e && on(e, day); if (!o) return null;
       const people = e.people.map(p => get('person', p)).filter(Boolean), until = e.allDay || o.last !== o.day ? o.last : o.day;
-      return { title:'Event', right:button('eventEdit', 'Edit', `${id}|`), body:card('', `<div class="ay-item"><b>${safe(e.title)}</b><div class="ay-sub">${fmt(o.day)}${until !== o.day ? ` – ${fmt(until)}` : ''}<br>${timeText(e)}</div></div>`) +
+      return { title:'Event', right:e.phone ? '' : button('eventEdit', 'Edit', `${id}|`), body:card('', `<div class="ay-item"><b>${safe(e.title)}</b><div class="ay-sub">${fmt(o.day)}${until !== o.day ? ` – ${fmt(until)}` : ''}<br>${timeText(e)}</div></div>`) +
         card('Location', e.location && `<a class="ay-act" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(e.location)}">${safe(e.location)}</a>`) +
         card('Description', e.notes && `<div class="ay-item ay-text">${safe(e.notes)}</div>`) + card('Repeats', e.repeat !== 'never' && `<div class="ay-item">${REPEATS.find(r => r[0] === e.repeat)[1]}${e.repeatEnd ? ` until ${fmt(e.repeatEnd, { month:'short', day:'numeric', year:'numeric' })}` : ''}</div>`) +
-        card('People', people.map(p => row('person', p.id, AllYou.people.name(p))).join('')) + remove('eventDelete', 'Delete Event', key) };
+        card('People', people.map(p => row('person', p.id, AllYou.people.name(p))).join('')) + (e.phone ? '<p class="ay-foot">From your iPhone\'s Calendar app. Change or delete it there.</p>' : remove('eventDelete', 'Delete Event', key)) };
     });
   }
   function editEvent(key){

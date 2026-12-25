@@ -7,3 +7,5 @@ tests/
 .claude/
 *.md
 *.sql
+
+*.shortcut

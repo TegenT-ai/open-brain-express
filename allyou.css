@@ -139,6 +139,7 @@ body.on-allyou #pageDots::before{top:-34px;background:linear-gradient(transparen
 .ay-day[aria-current] span{background:var(--accent);color:var(--on-accent)}
 .ay-event,.ay-more{pointer-events:none;font-size:11px;line-height:17px;white-space:nowrap;overflow:hidden;margin:0 1px;padding:0 3px;border-radius:3px}
 .ay-event{background:color-mix(in srgb,var(--accent) 24%,var(--card));color:var(--text)} .ay-more{color:var(--dim)}
+.ay-event.phone{background:color-mix(in srgb,var(--ok) 26%,var(--card))}
 
 /* Pop-up screens and forms */
 html:has(dialog.ay-sheet[open]){overflow:hidden}

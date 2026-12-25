@@ -24,3 +24,6 @@ Thumbs.db
 
 # Supabase CLI local state
 supabase/.temp/
+
+# The iPhone Shortcut holds a private key
+*.shortcut
