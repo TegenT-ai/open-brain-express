@@ -10,7 +10,7 @@
 // open the app and read what is cached.
 // ============================================================================
 
-const CACHE = 'open-brain-v6';
+const CACHE = 'open-brain-v7';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './terms.js', './home.js', './home.css', './allyou.js', './allyou-people.js', './allyou-food.js',
   './allyou-gym.js', './allyou-days.js', './allyou.css', './exercises.json', './bodymap.json'];
 

@@ -47,6 +47,10 @@ const AllYou = (() => {
   const PAGES = { home:'home', brain:'app', allyou:'allyou' }, order = Object.keys(PAGES), scrolls = {};
 
   // ---- Moving between the pages --------------------------------------------
+  function slide(shown, right, animate = true){
+    shown.classList.remove('from-right', 'from-left');
+    if (animate){ void shown.offsetWidth; shown.classList.add(right ? 'from-right' : 'from-left'); }
+  }
   function go(next, animate = true){
     if (next === page) return;
     const right = order.indexOf(next) > order.indexOf(page);
@@ -58,9 +62,7 @@ const AllYou = (() => {
     el('allyou').hidden = next !== 'allyou';
     document.body.classList.toggle('on-allyou', next === 'allyou');
     // Slide the content only: moving AllYou itself would carry its bottom bar along
-    const shown = el(PAGES[next]).querySelector({ home:'.hm-in', brain:'header', allyou:'.ay-in' }[next]);
-    shown.classList.remove('from-right', 'from-left');
-    if (animate){ void shown.offsetWidth; shown.classList.add(right ? 'from-right' : 'from-left'); }
+    slide(el(PAGES[next]).querySelector({ home:'.hm-in', brain:'header', allyou:'.ay-in' }[next]), right, animate);
     el('pageDots').querySelectorAll('button').forEach(b =>
       b.dataset.page === next ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     scrollTo(0, scrolls[next] ?? 0);
@@ -79,7 +81,9 @@ const AllYou = (() => {
       from = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
       if (String(getSelection())) return;               // selecting text, not swiping
-      const next = order[order.indexOf(page) + (dx < 0 ? 1 : -1)];
+      const by = dx < 0 ? 1 : -1;
+      if (page === 'allyou' && items && tabs[tab].swipe?.(by)) return slide(el('ayPage'), by > 0);   // the tab used it, so stay on this page
+      const next = order[order.indexOf(page) + by];
       if (next) go(next);
     }, { passive:true });
   }
@@ -340,7 +344,8 @@ const AllYou = (() => {
       document.body.classList.remove('on-allyou');
     },
     get running(){ return ready; },
-    // Adds a tab: draw() returns its page, and actions run when something with a
+    // Adds a tab: swipe(1 or -1) can move within the tab, and returns true if it did.
+    // draw() returns its page, and actions run when something with a
     // matching data-do is tapped. typing runs as someone types in a data-type box.
     tab(name, { actions:a = {}, typing:t = {}, ...rest }){ tabs[name] = rest; Object.assign(actions, a); Object.assign(typing, t); },
     kit:{ el, safe, pad, dayKey, toDate, today, addDays, daysBetween, fmt, num, uid, sum, ring, card, fact, all, get, has, put, commit, toggleCheck, say,

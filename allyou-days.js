@@ -184,7 +184,13 @@
   }
 
   const go = d => { focus = d === today() ? null : d; refresh(); };
-  AllYou.tab('calendar', { draw:page, stop(){ focus = null; view = 'today'; }, actions:{
+  // Swiping moves through Today, Month and Week. Before Today, it goes back to Open Brain.
+  function swipe(by){
+    const views = ['today','month','week'], next = views[views.indexOf(view) + by];
+    if (next){ view = next; refresh(); }
+    return !!next;
+  }
+  AllYou.tab('calendar', { draw:page, swipe, stop(){ focus = null; view = 'today'; }, actions:{
     calView({ id }){ view = id; refresh(); },
     calToday: () => go(today()),
     weekBy: ({ id }) => go(addDays(near(), 7 * id)),
