@@ -24,6 +24,7 @@ document.addEventListener('click', e => {
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="allyou.css">
+<link rel="stylesheet" href="home.css">
 <style>
   :root{
     /* "Walnut and sage": warm paper, walnut buttons, sage and gold inks */
@@ -235,7 +236,12 @@ document.addEventListener('click', e => {
 </div>
 
 <script src="config.js"></script>
+<script src="home.js"></script>
 <script src="allyou.js"></script>
+<script src="allyou-people.js"></script>
+<script src="allyou-food.js"></script>
+<script src="allyou-gym.js"></script>
+<script src="allyou-days.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -505,20 +511,25 @@ function tableStore(me){
       const rows = [];
       // The database hands over at most 1,000 rows at a time
       for (let from = 0; ; from += 1000){
-        const part = must(await table().select('kind,id,data').in('kind', ['plan','check','workout'])
-          .order('kind').order('id').range(from, from + 999));
+        const part = must(await table().select('kind,id,data').order('kind').order('id').range(from, from + 999));
         rows.push(...part);
-        if (part.length < 1000) break;
+        if (part.length < 1000) return rows;
       }
-      const of = kind => rows.filter(r => r.kind === kind);
-      return { plan: of('plan')[0]?.data, checks: of('check').map(r => r.id), workouts: of('workout').map(r => r.data) };
     },
-    add: async id => must(await table().upsert({ user_id:me, kind:'check', id })),
-    remove: async id => must(await table().delete().eq('user_id', me).eq('kind', 'check').eq('id', id)),
+    async save(puts, removes){
+      const updated_at = new Date().toISOString();
+      if (puts.length) must(await table().upsert(puts.map(p => ({ user_id:me, ...p, updated_at }))));
+      for (const kind of new Set(removes.map(r => r.kind))){
+        const ids = removes.filter(r => r.kind === kind).map(r => r.id);
+        // In small groups, because the ids travel in the web address
+        for (let i = 0; i < ids.length; i += 50) must(await table().delete().eq('user_id', me).eq('kind', kind).in('id', ids.slice(i, i + 50)));
+      }
+    },
   };
 }
 
-// AllYou only appears once its table exists, so a brain without it looks the same as ever.
+// The home screen and AllYou only appear once AllYou's table exists, so a brain
+// without it looks the same as ever.
 async function openAllYou(){
   if (window.allYouStore) return AllYou.start(window.allYouStore);
   const me = user.id;
@@ -529,10 +540,14 @@ async function openAllYou(){
 
 async function start(){
   $('auth').style.display = 'none';
-  // This also runs when the sign-in quietly renews, so don't leave AllYou
-  if (!AllYou.showing) $('app').style.display = 'block';
-  openAllYou();
   applyLanguage();
+  // This also runs when the sign-in quietly renews, so leave the open page alone.
+  // Waiting for the home screen avoids a flash of notes first, but never wait long.
+  if (!AllYou.running){
+    const showBrain = () => { if (user && !AllYou.running) $('app').style.display = 'block'; };
+    setTimeout(showBrain, 2500);
+    openAllYou().catch(() => {}).finally(showBrain);
+  }
   $('statusText').textContent = t.connecting;
   const { error } = await sb.from('thoughts').select('id', { count:'exact', head:true });
   if (error){ $('dot').className='dot off'; $('statusText').textContent=t.dbError; }

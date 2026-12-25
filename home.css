@@ -1,0 +1,32 @@
+/* The home screen: one tile per app. Colors come from the palette in index.html. */
+#home{min-height:100vh}
+.hm-in{max-width:640px;margin:0 auto;padding:20px 16px calc(84px + env(safe-area-inset-bottom))}
+#home header{position:relative;padding-bottom:14px}
+#home header p{font-size:14px;font-style:italic;color:var(--dim)}
+#home h1{font-size:28px;line-height:1.25}
+#home .themeBtn{position:absolute;top:0;right:0}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hm-app{display:flex;flex-direction:column;overflow:hidden;padding:0 0 14px;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.hm-app:not(:disabled):hover{border-color:var(--field-line)}
+.hm-app:active:not(:disabled){transform:scale(.98)}
+.hm-app:disabled{cursor:default;border-style:dashed;border-color:var(--field-line);background:none}
+.hm-art{display:block;width:100%;aspect-ratio:160/112;background:var(--bg);border-bottom:1px solid var(--line)}
+.hm-app:disabled .hm-art{opacity:.45}
+.hm-name{display:flex;align-items:center;gap:8px;min-height:46px;padding:12px 10px 4px;font-size:16px;line-height:1.2}
+.hm-name b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.hm-icon{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent)}
+.hm-app:disabled .hm-icon{background:var(--line);color:var(--text)}
+.hm-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hm-icon .dot{fill:currentColor;stroke:none}
+.hm-about{padding:0 12px;font-size:14px;line-height:1.4;color:var(--dim)}
+.hm-soon{margin:auto 12px 0;padding-top:8px;font-size:13px;font-style:italic;color:var(--ink-gold)}
+.hm-art .line{fill:var(--line)} .hm-art .ink{fill:var(--dim)} .hm-art .accent{fill:var(--accent)}
+.hm-art .box{fill:var(--card);stroke:var(--line)} .hm-art .rule{stroke:var(--rule)}
+.hm-art .gold{fill:var(--ink-gold)} .hm-art .done{fill:var(--ok)} .hm-art .water{fill:#5d8fab}
+.hm-art .tube{fill:none;stroke:var(--field-line);stroke-width:1.5}
+.hm-art :is(.track,.arc){fill:none;stroke-width:6;stroke:var(--line)} .hm-art .arc{stroke:var(--accent)}
+.hm-art .tick{fill:none;stroke:var(--card);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hm-art text{font:600 26px var(--serif);fill:var(--text);text-anchor:middle}
+#pageDots button svg{width:19px;height:19px;fill:currentColor;opacity:.45}
+#pageDots button[aria-current=page] svg{opacity:1}
+@media (min-width:620px){.hm-grid{gap:18px}}
